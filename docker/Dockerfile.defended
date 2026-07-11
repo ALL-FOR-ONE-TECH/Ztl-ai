@@ -1,0 +1,38 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Dockerfile.defended — Ubuntu 24.04 + auditd + Wazuh agent simulation
+# ─────────────────────────────────────────────────────────────────────────────
+FROM ubuntu:24.04 AS defended
+LABEL maintainer="ZTL-AI test harness"
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV RUST_BACKTRACE=1
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl ca-certificates build-essential pkg-config \
+    libssl-dev git procps auditd \
+    && rm -rf /var/lib/apt/lists/*
+
+# Start auditd with basic rules (simulates a monitored endpoint)
+RUN echo "-a always,exit -F arch=b64 -S execve -k exec_watch" >> /etc/audit/rules.d/ztl_test.rules || true
+
+# Simulate Wazuh agent presence (what os_probe looks for: the ossec-agent process)
+# We create a fake wazuh process marker file that the probe reads
+RUN mkdir -p /var/ossec/bin && echo "#!/bin/sh\nexec sleep 9999" > /var/ossec/bin/wazuh-agentd && chmod +x /var/ossec/bin/wazuh-agentd
+
+ENV ZTL_SIM_AUDITD=1
+ENV ZTL_SIM_WAZUH=1
+
+RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | \
+    sh -s -- -y --default-toolchain stable --profile minimal
+ENV PATH="/root/.cargo/bin:${PATH}"
+
+WORKDIR /ztl-ai
+COPY Cargo.toml Cargo.lock ./
+COPY src ./src
+RUN cargo build --tests 2>&1
+
+COPY docker/test_harness /test_harness
+COPY docker/test_harness/entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+
+CMD ["/entrypoint.sh", "defended"]

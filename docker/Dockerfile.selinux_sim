@@ -1,0 +1,32 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Dockerfile.selinux_sim — RHEL UBI9 with SELinux enforcing simulation
+# ─────────────────────────────────────────────────────────────────────────────
+FROM redhat/ubi9-minimal AS selinux_sim
+LABEL maintainer="ZTL-AI test harness"
+
+ENV RUST_BACKTRACE=1
+
+RUN microdnf install -y curl gcc make openssl-devel pkg-config git procps-ng \
+    && microdnf clean all
+
+# Simulate SELinux enforcing by writing the expected /proc path stubs.
+# The real getenforce reads /proc/self/attr/current or calls into libselinux.
+# We create a fake /sys/fs/selinux/enforce = 1 to match what os_probe reads.
+RUN mkdir -p /sys/fs/selinux && echo "1" > /sys/fs/selinux/enforce || true
+# Set SELINUX env var that the ZTL probe falls back to when /sys/ isn't writable
+ENV ZTL_SIM_SELINUX=enforcing
+
+RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | \
+    sh -s -- -y --default-toolchain stable --profile minimal
+ENV PATH="/root/.cargo/bin:${PATH}"
+
+WORKDIR /ztl-ai
+COPY Cargo.toml Cargo.lock ./
+COPY src ./src
+RUN cargo build --tests 2>&1
+
+COPY docker/test_harness /test_harness
+COPY docker/test_harness/entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+
+CMD ["/entrypoint.sh", "selinux"]

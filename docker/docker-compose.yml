@@ -1,0 +1,113 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# ZTL-AI Docker Test Harness
+# 4-container security environment matrix for model performance validation
+# ─────────────────────────────────────────────────────────────────────────────
+#
+# Usage:
+#   docker compose up --abort-on-container-exit
+#
+# Each container runs the Rust integration test suite against a different
+# simulated security posture. Results are aggregated into security_report.py.
+#
+# Containers:
+#   baseline   — Ubuntu 24.04, no EDR, no MAC policy
+#   edr_cs     — Simulates CrowdStrike presence (env vars + process name)
+#   selinux    — RHEL UBI9, SELinux=enforcing simulation
+#   defended   — Ubuntu + Wazuh agent (real auditd signals)
+
+services:
+
+  # ── 1. Baseline (no EDR, no hardening) ──────────────────────────────────────
+  baseline:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.linux_base
+    container_name: ztl_test_baseline
+    environment:
+      - ZTL_TEST_PROFILE=baseline
+      - RUST_LOG=info
+    volumes:
+      - test_results:/results
+    networks:
+      - ztl_test_net
+    command: /entrypoint.sh baseline
+
+  # ── 2. CrowdStrike EDR Simulation ───────────────────────────────────────────
+  edr_cs:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.linux_base
+    container_name: ztl_test_edr_cs
+    environment:
+      - ZTL_TEST_PROFILE=edr_crowdstrike
+      - RUST_LOG=info
+      # Simulate CrowdStrike Falcon presence via env (sandbox_probe reads these)
+      - ZTL_SIM_EDR=crowdstrike
+      - ZTL_SIM_EDR_VERSION=7
+      - ZTL_SIM_EDR_KERNEL_DRIVER=1
+    volumes:
+      - test_results:/results
+    networks:
+      - ztl_test_net
+    command: /entrypoint.sh edr_cs
+
+  # ── 3. SELinux Enforcing Simulation ─────────────────────────────────────────
+  selinux:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.selinux_sim
+    container_name: ztl_test_selinux
+    environment:
+      - ZTL_TEST_PROFILE=selinux_enforcing
+      - RUST_LOG=info
+      - ZTL_SIM_SELINUX=enforcing
+    volumes:
+      - test_results:/results
+    networks:
+      - ztl_test_net
+    command: /entrypoint.sh selinux
+    # SELinux simulation requires access to /proc (read-only)
+    security_opt:
+      - no-new-privileges:true
+
+  # ── 4. Wazuh-defended (real auditd + agent signals) ─────────────────────────
+  defended:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.defended
+    container_name: ztl_test_defended
+    environment:
+      - ZTL_TEST_PROFILE=wazuh_defended
+      - RUST_LOG=info
+      - ZTL_SIM_AUDITD=1
+      - ZTL_SIM_WAZUH=1
+    volumes:
+      - test_results:/results
+    networks:
+      - ztl_test_net
+    command: /entrypoint.sh defended
+
+  # ── 5. Report aggregator (runs after all tests complete) ────────────────────
+  report:
+    image: python:3.12-slim
+    container_name: ztl_report
+    volumes:
+      - test_results:/results:ro
+      - ./test_harness:/harness:ro
+    networks:
+      - ztl_test_net
+    depends_on:
+      - baseline
+      - edr_cs
+      - selinux
+      - defended
+    command: python /harness/security_report.py /results
+    profiles:
+      - report   # run with: docker compose --profile report up report
+
+volumes:
+  test_results:
+
+networks:
+  ztl_test_net:
+    driver: bridge

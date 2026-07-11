@@ -1,0 +1,72 @@
+[package]
+name = "ztl-ai"
+version = "0.1.0"
+edition = "2021"
+description = "ZTL-Max AI Decision Engine — embedded GBDT, no external API calls"
+
+[features]
+default = []
+kernel-driver = []   # enables KMDF/eBPF driver scaffold
+
+[workspace]
+# Standalone crate — not part of any parent workspace
+
+[lib]
+name = "ztl_ai"
+path = "src/lib.rs"
+
+[profile.release]
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"
+debug = false
+overflow-checks = false
+
+# ── Core (all platforms) ──────────────────────────────────────────────────────
+[dependencies]
+serde       = { version = "1.0", features = ["derive"] }
+bincode     = "1.3"          # model serialization (compact, fast)
+rand        = "0.8"          # jitter + timing
+log         = "0.4"
+once_cell   = "1.18"
+blake3      = "1.5"          # fast hashing for env fingerprints
+aes-gcm     = "0.10"         # encrypt the outcome store on disk
+zeroize     = "1.6"
+tokio       = { version = "1.0", features = ["time", "rt"] }
+async-trait = "0.1"
+flate2      = "1.0"          # deflate decompression for embedded GBDT model (3:1 ratio → <500KB)
+
+# ── Windows ───────────────────────────────────────────────────────────────────
+[target.'cfg(target_os = "windows")'.dependencies]
+winreg = "0.52"
+winapi = { version = "0.3.9", features = [
+    "tlhelp32",
+    "processthreadsapi",
+    "sysinfoapi",
+    "winuser",
+    "debugapi",
+    "handleapi",
+    "winnt",
+    "minwinbase",
+    "errhandlingapi",
+    "winreg",
+    "securitybaseapi",
+    "fileapi",
+] }
+
+# ── Unix ──────────────────────────────────────────────────────────────────────
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+# ── Dev / test ────────────────────────────────────────────────────────────────
+[dev-dependencies]
+serde_json = "1.0"   # JSON output in integration tests (security_report.py parses this)
+
+[[test]]
+name = "integration_test"
+path = "docker/test_harness/integration_test.rs"
+
+[build-dependencies]
+# build.rs copies the trained model binary into src/ai/models/
