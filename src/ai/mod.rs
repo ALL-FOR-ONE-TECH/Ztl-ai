@@ -89,11 +89,18 @@ pub fn make_decision(
     }
     persistence_ranking.sort_by(|a, b| a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal));
 
-    // ── Decision 3: Sandbox response ─────────────────────────────────────────
+    // ── Decision 3: Sandbox response ─────────────────────────────────────────────
     let sandbox_prob = probs.get(HEAD_SANDBOX).copied().unwrap_or(0.1);
-    // Post-catch: force maximum sandbox response
+    // Post-catch: force maximum sandbox response.
+    // Cloud VM: hypervisor=1 + no EDR + long uptime = legit cloud host, NOT a sandbox.
+    //           Dampen sandbox_prob by 50% to prevent false SelfDestruct on AWS/Azure/GCP.
     let effective_sandbox_prob = if caught {
         sandbox_prob.max(0.90)
+    } else if env.hypervisor_bit == 1 && env.edr_vendor == 0 && env.uptime_minutes > 60 {
+        // Cloud VM false-positive mitigation (AWS EC2, Azure VM, GCP Compute).
+        // These share hypervisor_bit=1 + mouse_active=0 + no EDR, which looks like a
+        // sandbox, but uptime > 60 min proves they are running infra, not a detonation box.
+        sandbox_prob * 0.50
     } else {
         sandbox_prob
     };
