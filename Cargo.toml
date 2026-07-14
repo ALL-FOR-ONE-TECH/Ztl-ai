@@ -6,7 +6,11 @@ description = "ZTL-Max AI Decision Engine — embedded GBDT, no external API cal
 
 [features]
 default = []
-kernel-driver = []   # enables KMDF/eBPF driver scaffold
+# Enables kernel driver integration:
+#   Windows: KMDF DeviceIoControl stub (kmdf_stub.rs)
+#   Linux:   eBPF BPF map IPC stub (ebpf_stub.rs)
+#   macOS:   IOKit/DriverKit Mach port stub (macos_stub.rs)
+kernel-driver = []
 
 [workspace]
 # Standalone crate — not part of any parent workspace
