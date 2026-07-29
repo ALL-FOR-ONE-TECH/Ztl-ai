@@ -8,7 +8,18 @@ use inference::GBDTModel;
 use once_cell::sync::Lazy;
 
 const MODEL_BYTES: &[u8] = include_bytes!("models/gbdt_v2.bin.deflate");
-static GLOBAL_MODEL: Lazy<GBDTModel> = Lazy::new(|| GBDTModel::from_compressed_bytes(MODEL_BYTES));
+static GLOBAL_MODEL: Lazy<GBDTModel> = Lazy::new(|| {
+    match GBDTModel::from_compressed_bytes(MODEL_BYTES) {
+        Ok(model) => model,
+        Err(e) => {
+            // Model decompression failed — log the error and use stub model.
+            // Agent remains operational in userland-only mode.
+            log::error!("{}", e);
+            log::warn!("[ai] Falling back to stub model — AI decisions will use defaults");
+            GBDTModel::stub()
+        }
+    }
+});
 
 const PPID_TARGETS_WINDOWS: &[&str] = &[
     "RuntimeBroker.exe", "svchost.exe", "explorer.exe",

@@ -134,8 +134,35 @@ fn detect_debugger() -> bool {
     }
     #[cfg(target_os = "macos")]
     {
-        // P_TRACED flag in sysctl — no subprocess
-        false // TODO: implement via sysctl KERN_PROC
+        // Detect debugger via sysctl KERN_PROC — checks P_TRACED flag
+        use std::mem;
+        // kinfo_proc is large; only check kp_proc.p_flag for P_TRACED (0x00000800)
+        const CTL_KERN: libc::c_int = 1;
+        const KERN_PROC: libc::c_int = 14;
+        const KERN_PROC_PID: libc::c_int = 1;
+        let pid = unsafe { libc::getpid() };
+        let mut mib: [libc::c_int; 4] = [CTL_KERN, KERN_PROC, KERN_PROC_PID, pid];
+        // Allocate zeroed buffer for kinfo_proc (variable size, ~648 bytes on arm64)
+        let mut buf = vec![0u8; 1024];
+        let mut size = buf.len();
+        let ret = unsafe {
+            libc::sysctl(
+                mib.as_mut_ptr(),
+                4,
+                buf.as_mut_ptr() as *mut libc::c_void,
+                &mut size,
+                std::ptr::null_mut(),
+                0,
+            )
+        };
+        if ret == 0 && size >= 32 {
+            // p_flag is at offset 16 in extern_proc (first member of kinfo_proc)
+            // P_TRACED = 0x00000800
+            let p_flag = u32::from_ne_bytes([buf[16], buf[17], buf[18], buf[19]]);
+            p_flag & 0x00000800 != 0
+        } else {
+            false
+        }
     }
 }
 
@@ -187,7 +214,15 @@ fn get_screen_width() -> u16 {
             .unwrap_or(1920)
     }
     #[cfg(target_os = "macos")]
-    { 1920 } // TODO: system_profiler parsing
+    {
+        // CoreGraphics FFI — no subprocess needed
+        #[link(name = "CoreGraphics", kind = "framework")]
+        extern "C" {
+            fn CGMainDisplayID() -> u32;
+            fn CGDisplayPixelsWide(display: u32) -> usize;
+        }
+        unsafe { CGDisplayPixelsWide(CGMainDisplayID()) as u16 }
+    }
 }
 
 // ── Desktop/recent file counts ────────────────────────────────────────────────

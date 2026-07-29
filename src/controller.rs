@@ -205,7 +205,7 @@ impl AIController {
         }
 
         // Re-sort after adjustment (lowest detection_prob = best = first)
-        decision.evasion_ranking.sort_by(|a, b| a.1.partial_cmp(&b.1).unwrap());
+        decision.evasion_ranking.sort_by(|a, b| a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal));
     }
 
     /// Wait with jitter, then re-probe environment.

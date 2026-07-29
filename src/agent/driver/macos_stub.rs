@@ -25,6 +25,9 @@
 //! No architecture-specific branching is needed in this file.
 
 #![cfg(all(target_os = "macos", feature = "kernel-driver"))]
+// IOKit operation code constants must mirror the dext dispatchTable exactly.
+// Not all are called from every code path — dead_code is expected and intentional.
+#![allow(dead_code)]
 
 use log::{debug, info, warn};
 use crate::agent::driver::DriverCapabilities;
@@ -35,15 +38,10 @@ use crate::agent::driver::DriverCapabilities;
 const ZTL_DRIVER_SERVICE: &str = "com.ztl.ZtlDriver";
 
 // ── Operation codes (must match the dext's dispatchTable) ────────────────────
-#[allow(dead_code)]
 const ZTL_OP_QUERY_CAPS:        u32 = 0;
-#[allow(dead_code)]
 const ZTL_OP_HIDE_PROCESS:      u32 = 1;
-#[allow(dead_code)]
 const ZTL_OP_PATCH_ESF:         u32 = 2;  // suppress ESF (= macOS ETW equivalent)
-#[allow(dead_code)]
 const ZTL_OP_INTERCEPT_EDR:     u32 = 3;  // unregister competing ESF clients
-#[allow(dead_code)]
 const ZTL_OP_UNHOOK_SYSCALLS:   u32 = 4;  // restore clean dyld_shared_cache entries
 
 // ── Capability bit-flags returned by ZTL_OP_QUERY_CAPS ───────────────────────

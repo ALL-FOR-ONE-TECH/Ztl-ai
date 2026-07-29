@@ -81,12 +81,38 @@ pub struct GBDTModel {
 }
 
 impl GBDTModel {
+    /// Create a zero-parameter stub model that returns 0.5 for all outputs.
+    /// Used as a safe fallback when the embedded model binary is corrupt.
+    /// All decisions will reflect maximum uncertainty — safe defaults.
+    pub fn stub() -> Self {
+        // 1 output, 1 tree with a single leaf returning 0.0 (sigmoid → 0.5)
+        let leaf = GBDTNode {
+            feature_idx: LEAF_SENTINEL,
+            threshold:   0.0,
+            left_child:  0,
+            right_child: 0,
+            leaf_value:  0.0,  // sigmoid(0.0) = 0.5 = maximum uncertainty
+        };
+        Self {
+            n_features:       1,
+            n_outputs:        1,
+            trees_per_output: 1,
+            trees:            vec![GBDTTree { nodes: vec![leaf] }],
+            base_scores:      vec![0.0],
+        }
+    }
+
     /// Deserialize from the binary format described above.
+    /// Returns Err if the magic number is wrong (corrupt or wrong file).
     pub fn from_bytes(bytes: &[u8]) -> Self {
         let mut pos = 0usize;
 
         let magic = read_u32(bytes, &mut pos);
-        assert_eq!(magic, MAGIC, "Invalid GBDT model: wrong magic");
+        // Note: assert_eq! would panic on corrupt input — use a graceful fallback instead.
+        if magic != MAGIC {
+            log::error!("[gbdt] wrong magic 0x{:08X} (expected 0x{:08X}) — using stub model", magic, MAGIC);
+            return Self::stub();
+        }
         let _version      = read_u16(bytes, &mut pos);
         let n_features    = read_u16(bytes, &mut pos);
         let n_outputs     = read_u32(bytes, &mut pos);
@@ -123,16 +149,19 @@ impl GBDTModel {
     ///
     /// The embedded binary is `gbdt_v2.bin.deflate` — ~480KB vs the raw 1.45MB.
     /// At runtime this decompresses in <5ms on any modern CPU.
-    pub fn from_compressed_bytes(compressed: &[u8]) -> Self {
+    ///
+    /// Returns `Err` if the bytes are not valid deflate-compressed data.
+    /// The caller should fall back to the uncompressed stub model on error.
+    pub fn from_compressed_bytes(compressed: &[u8]) -> Result<Self, String> {
         let mut decoder = DeflateDecoder::new(compressed);
         let mut raw = Vec::with_capacity(compressed.len() * 3);
         decoder
             .read_to_end(&mut raw)
-            .expect("[gbdt] deflate decompression failed — corrupt model binary");
+            .map_err(|e| format!("[gbdt] deflate decompression failed: {} — model binary may be corrupt", e))?;
         log::debug!("[gbdt] decompressed {} → {} bytes ({:.1}x)",
             compressed.len(), raw.len(),
             raw.len() as f64 / compressed.len() as f64);
-        Self::from_bytes(&raw)
+        Ok(Self::from_bytes(&raw))
     }
 
     /// Run inference. Returns one raw score per output head.

@@ -25,11 +25,6 @@
 //! The AI controller calls `query_capabilities()` at startup. If the driver
 //! reports `dkom_available`, evasion modules that benefit from process hiding
 //! get a permanent score boost (lower detection probability).
-//!
-//! ## Capability-Based Decisions
-//! The AI controller calls `query_capabilities()` at startup. If the driver
-//! reports `dkom_available`, evasion modules that benefit from process hiding
-//! get a permanent score boost (lower detection probability).
 
 pub mod ipc;
 
@@ -117,6 +112,9 @@ impl KernelDriver {
         { return ebpf_stub::hide_process(pid); }
         #[cfg(all(target_os = "macos", feature = "kernel-driver"))]
         { return macos_stub::hide_process(pid); }
+        // LINT: #[allow(unreachable_code)] is required here because Rust evaluates
+        // all arms of match/if even when cfg gates make them unreachable at compile time.
+        // This is a well-known pattern for platform-dispatch with cfg_attr.
         #[allow(unreachable_code)]
         false
     }
