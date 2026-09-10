@@ -22,10 +22,14 @@ pub mod ai;
 pub mod modules;
 pub mod controller;
 pub mod agent;
+pub mod kernel;
 
 pub use controller::{AIController, ModuleExecutor, ExecutionResult, AIError};
 pub use features::vector::EnvironmentFeatures;
 pub use features::apply_sim_overrides;
 pub use ai::decisions::AIDecision;
 pub use ai::feedback::OutcomeStore;
-pub use agent::driver::{KernelDriver, DriverCapabilities, query_capabilities};
+pub use kernel::driver::{KernelDriver, DriverCapabilities, query_capabilities};
+
+#[cfg(feature = "agent")]
+pub use agent::executor::{AgentExecutor, run_agent};

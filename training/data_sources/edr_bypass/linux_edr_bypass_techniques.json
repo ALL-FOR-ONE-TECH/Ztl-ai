@@ -1,0 +1,351 @@
+{
+  "edr_bypass_database": "linux_server_edr_evasion",
+  "version": "1.0",
+  "description": "Actionable EDR/AV bypass techniques for Linux servers - specific procedures for each major EDR",
+  "edr_specific_bypasses": {
+    "crowdstrike_falcon": {
+      "sensor_process": "falcon-sensor",
+      "kernel_module": "falcon_kmod",
+      "ebpf_programs": ["execve", "openat", "connect", "ptrace", "bprm_check_security", "file_mmap", "kernel_read_file"],
+      "detection_capabilities": {
+        "process_tree": "Full process ancestry tracking via task_struct",
+        "file_ops": "openat, write, unlink, rename via fentry/fexit",
+        "network": "connect, accept, sendmsg via sock_ops",
+        "memory": "mmap, mprotect, ptrace, process_vm_readv/writev",
+        "container": "containerd, cri-o, docker syscalls via kprobe",
+        "kubernetes": "kube-apiserver audit, kubelet cadvisor, pod lifecycle"
+      },
+      "bypass_techniques": [
+        {
+          "name": "timing_evasion",
+          "description": "Exploit Falcon's heuristic sampling - long sleeps break behavioral correlation",
+          "implementation": ["sleep_300_900s", "jitter_75%", "rdtsc_checks", "cpu_cycle_burn"],
+          "effectiveness": 0.85,
+          "detection_risk": 0.15
+        },
+        {
+          "name": "memory_only_execution",
+          "description": "Execute entirely from memory - no disk artifacts for file sensors",
+          "implementation": ["memfd_create", "fexecve", "dlopen_from_mem", "interpreter_injection"],
+          "effectiveness": 0.75,
+          "detection_risk": 0.25
+        },
+        {
+          "name": "indirect_syscall",
+          "description": "Bypass userland hooks by using direct syscalls via syscall instruction",
+          "implementation": ["syscall_numbers_dynamic", "sysenter_sysexit", "vdso_parsing", "seccomp_bypass"],
+          "effectiveness": 0.70,
+          "detection_risk": 0.30
+        },
+        {
+          "name": "behavior_camouflage",
+          "description": "Mimic legitimate system processes (systemd, sshd, cron, package managers)",
+          "implementation": ["argv_spoof", "env_mimic", "cwd_spoof", "ppid_spoof", "capability_drop", "seccomp_apply"],
+          "effectiveness": 0.80,
+          "detection_risk": 0.20
+        },
+        {
+          "name": "hwbp_bypass",
+          "description": "Hardware breakpoint patchless AMSI/ETW equivalent - patch kernel memory via /dev/mem or kmod",
+          "implementation": ["kmod_load", "kprobe_attach", "text_poke", "ftrace_hook"],
+          "requirements": ["root", "kernel_module_load", "secure_boot_disabled"],
+          "effectiveness": 0.65,
+          "detection_risk": 0.35
+        },
+        {
+          "name": "ghost_stack",
+          "description": "Call stack spoofing - modify return addresses to mimic legitimate callers",
+          "implementation": ["rbp_rsp_manipulation", "return_address_patch", "shadow_stack_bypass"],
+          "effectiveness": 0.40,
+          "detection_risk": 0.85,
+          "note": "Falcon 7.14+ has stack walking detection - HIGH RISK"
+        },
+        {
+          "name": "sleep_obfuscation",
+          "description": "Foliage-style APC queue manipulation for sleep evasion",
+          "implementation": ["queue_user_apc", "nttestalert", "alertable_wait", "timer_queue"],
+          "effectiveness": 0.50,
+          "detection_risk": 0.60
+        }
+      ],
+      "kernel_driver_capabilities": {
+        "dkom_hide": "Hide process from task list via list_del on task_struct",
+        "etw_patch": "N/A on Linux - equivalent is eBPF program detach",
+        "edr_intercept": "Hook security_bprm_check, security_file_open via kprobe",
+        "syscall_unhook": "Restore original syscall table entries"
+      }
+    },
+    "sentinelone": {
+      "sensor_process": "sentinelone-agent",
+      "kernel_module": "sentinelone.ko",
+      "ebpf_programs": ["execve", "open", "connect", "mmap", "ptrace", "capable", "bprm_check"],
+      "detection_focus": "Behavioral AI (Ranger model) - focuses on process behavior patterns",
+      "bypass_techniques": [
+        {
+          "name": "behavior_camouflage",
+          "description": "Mimic benign process behavior patterns that Ranger considers normal",
+          "implementation": ["legitimate_parent", "expected_args", "expected_files", "expected_network", "expected_timing"],
+          "effectiveness": 0.85,
+          "detection_risk": 0.15
+        },
+        {
+          "name": "process_hollowing",
+          "description": "Replace legitimate process memory - SentinelOne monitors less for this vs CS",
+          "implementation": ["fork_target", "unmap_memory", "map_payload", "redirect_entry", "resume"],
+          "targets": ["systemd-journald", "rsyslogd", "cron", "dbus-daemon", "sshd"],
+          "effectiveness": 0.70,
+          "detection_risk": 0.30
+        },
+        {
+          "name": "wmi_subscription_persistence",
+          "description": "Linux equivalent: systemd timers + D-Bus - low noise persistence",
+          "implementation": ["systemd_user_timer", "dbus_signal", "no_disk_write", "memory_resident"],
+          "effectiveness": 0.80,
+          "detection_risk": 0.20
+        },
+        {
+          "name": "timing_evasion",
+          "description": "Long delays between actions break behavioral correlation windows",
+          "implementation": ["sleep_600_1800s", "activity_burst_then_silent", "legitimate_intervals"],
+          "effectiveness": 0.75,
+          "detection_risk": 0.25
+        },
+        {
+          "name": "memory_only_exec",
+          "description": "Fileless execution bypasses file reputation scanning",
+          "implementation": ["memfd_create", "interpreter_injection", "no_touch_disk"],
+          "effectiveness": 0.65,
+          "detection_risk": 0.35
+        }
+      ],
+      "weaknesses": ["Less kernel visibility than CS", "Behavioral model needs training time", "Container runtime hooks weaker"]
+    },
+    "microsoft_defender": {
+      "sensor_process": "mdatp",
+      "kernel_module": false,
+      "ebpf_programs": ["execve", "openat", "connect", "bpf_prog_load"],
+      "detection_focus": ["AMSI integration", "network_protection", "attack_surface_reduction", "tamper_protection"],
+      "bypass_techniques": [
+        {
+          "name": "hwbp_bypass",
+          "description": "Patchless AMSI bypass via hardware breakpoints - Defender relies heavily on AMSI",
+          "implementation": ["dr_register", "amsi_scan_buffer_hook", "bypass_result"],
+          "effectiveness": 0.80,
+          "detection_risk": 0.20
+        },
+        {
+          "name": "sleep_obfuscation",
+          "description": "APC-based sleep evasion - Defender has weaker APC monitoring",
+          "implementation": ["queue_user_apc", "nttestalert", "custom_wait"],
+          "effectiveness": 0.70,
+          "detection_risk": 0.30
+        },
+        {
+          "name": "interpreter_powershell",
+          "description": "Use pwsh (PowerShell Core) with AMSI bypass - trusted interpreter",
+          "implementation": ["amsi_bypass_pwsh", "profile_bypass", "constrained_language_escape"],
+          "effectiveness": 0.75,
+          "detection_risk": 0.25
+        },
+        {
+          "name": "signature_evasion",
+          "description": "Polymorphic payloads - Defender signature-heavy",
+          "implementation": ["xor_encoding", "custom_packer", "jit_compilation", "wasm_payload"],
+          "effectiveness": 0.65,
+          "detection_risk": 0.35
+        }
+      ]
+    },
+    "trend_micro_deep_security": {
+      "sensor_process": "ds_agent",
+      "kernel_module": true,
+      "detection_focus": ["integrity_monitoring", "log_inspection", "intrusion_prevention", "container_security"],
+      "bypass_techniques": [
+        {
+          "name": "ghost_stack",
+          "description": "Call stack spoofing - Trend Micro IPS monitors call stacks",
+          "effectiveness": 0.55,
+          "detection_risk": 0.50
+        },
+        {
+          "name": "header_stomp",
+          "description": "PE header clearing - bypasses integrity monitoring on binaries",
+          "effectiveness": 0.60,
+          "detection_risk": 0.45
+        },
+        {
+          "name": "ppid_spoof",
+          "description": "Parent process spoofing - bypass process tree analysis",
+          "effectiveness": 0.65,
+          "detection_risk": 0.40
+        },
+        {
+          "name": "token_theft",
+          "description": "Impersonate privileged tokens - bypasses privilege checks",
+          "effectiveness": 0.50,
+          "detection_risk": 0.55
+        }
+      ]
+    },
+    "cortex_xdr": {
+      "sensor_process": "cytool",
+      "kernel_module": true,
+      "ebpf_programs": true,
+      "detection_focus": ["behavioral_analytics", "container_runtime", "kubernetes", "cloud_trail"],
+      "bypass_techniques": [
+        {
+          "name": "memory_only_exec",
+          "description": "Fileless bypasses file-based analytics",
+          "effectiveness": 0.75,
+          "detection_risk": 0.25
+        },
+        {
+          "name": "timing_evasion",
+          "description": "Break behavioral correlation time windows",
+          "effectiveness": 0.70,
+          "detection_risk": 0.30
+        },
+        {
+          "name": "behavior_camouflage",
+          "description": "Mimic legitimate container/k8s processes",
+          "effectiveness": 0.75,
+          "detection_risk": 0.25
+        },
+        {
+          "name": "indirect_syscall",
+          "description": "Bypass userland syscall hooks",
+          "effectiveness": 0.65,
+          "detection_risk": 0.35
+        }
+      ]
+    },
+    "elastic_security": {
+      "sensor_process": "elastic-agent",
+      "kernel_module": false,
+      "ebpf_programs": true,
+      "detection_focus": ["malware", "behavioral", "container", "kubernetes", "cloud"],
+      "bypass_techniques": [
+        {
+          "name": "timing_evasion",
+          "effectiveness": 0.80,
+          "detection_risk": 0.20
+        },
+        {
+          "name": "signature_evasion",
+          "effectiveness": 0.70,
+          "detection_risk": 0.30
+        },
+        {
+          "name": "behavior_camouflage",
+          "effectiveness": 0.75,
+          "detection_risk": 0.25
+        },
+        {
+          "name": "memory_only_exec",
+          "effectiveness": 0.70,
+          "detection_risk": 0.30
+        }
+      ]
+    },
+    "wazuh": {
+      "sensor_process": "wazuh-agent",
+      "kernel_module": false,
+      "detection_focus": ["file_integrity", "log_analysis", "rootkit_detection", "container", "kubernetes"],
+      "bypass_techniques": [
+        {
+          "name": "timing_evasion",
+          "description": "Wazuh is log-based - timing breaks correlation rules",
+          "effectiveness": 0.85,
+          "detection_risk": 0.15
+        },
+        {
+          "name": "cron_at_reboot",
+          "description": "Native Linux persistence - blends with legitimate cron",
+          "effectiveness": 0.80,
+          "detection_risk": 0.20
+        },
+        {
+          "name": "systemd_user",
+          "description": "User-level systemd - appears legitimate",
+          "effectiveness": 0.85,
+          "detection_risk": 0.15
+        },
+        {
+          "name": "behavior_camouflage",
+          "effectiveness": 0.75,
+          "detection_risk": 0.25
+        }
+      ],
+      "weaknesses": ["No kernel sensor", "Rule-based not ML", "No real-time blocking"]
+    },
+    "falco": {
+      "sensor_process": "falco",
+      "kernel_module": true,
+      "ebpf_programs": true,
+      "detection_focus": ["syscall_monitoring", "k8s_audit", "container_runtime", "cloud_logs"],
+      "bypass_techniques": [
+        {
+          "name": "syscall_unhook",
+          "description": "Direct syscalls bypass Falco's kprobe/fentry hooks",
+          "effectiveness": 0.75,
+          "detection_risk": 0.25
+        },
+        {
+          "name": "timing_evasion",
+          "description": "Falco rules often time-window based",
+          "effectiveness": 0.70,
+          "detection_risk": 0.30
+        },
+        {
+          "name": "memory_only_exec",
+          "description": "No file ops = no openat/execve events",
+          "effectiveness": 0.80,
+          "detection_risk": 0.20
+        },
+        {
+          "name": "behavior_camouflage",
+          "description": "Mimic expected syscall patterns",
+          "effectiveness": 0.75,
+          "detection_risk": 0.25
+        }
+      ],
+      "rule_evasion": {
+        "technique": "Study Falco rules (falco -l) and avoid triggering patterns",
+        "common_rules": ["spawned_process", "file_write", "network_connection", "k8s_audit", "container_drift"],
+        "evasion": ["allowed_list_mimic", "syscall_ordering", "argument_sanitization"]
+      }
+    }
+  },
+  "universal_bypass_techniques": {
+    "process_argument_spoofing": {
+      "description": "Modify argv[0] and argc to mimic legitimate processes",
+      "implementation": ["prctl(PR_SET_NAME)", "argv_overwrite", "environ_overwrite", "auxv_manipulation"],
+      "works_against": ["ALL EDRs - userland visibility"]
+    },
+    "parent_process_spoofing": {
+      "description": "Fork from legitimate parent (systemd, sshd, container runtime)",
+      "implementation": ["fork_from_init", "ptrace_attach", "clone_CLONE_PARENT", "socketpass_fd"],
+      "works_against": ["ALL EDRs - process tree analysis"]
+    },
+    "environment_sanitization": {
+      "description": "Strip suspicious env vars, add legitimate ones",
+      "implementation": ["unset_LD_PRELOAD", "unset_LD_LIBRARY_PATH", "set_LEGIT_VARS", "container_env_mimic"],
+      "works_against": ["ALL EDRs - env inspection"]
+    },
+    "capability_dropping": {
+      "description": "Drop all capabilities except minimum needed",
+      "implementation": ["capset", "prctl_KEEPCAPS", "securebits", "ambient_capabilities"],
+      "works_against": ["ALL EDRs - capability monitoring"]
+    },
+    "seccomp_filter": {
+      "description": "Apply restrictive seccomp profile to appear sandboxed",
+      "implementation": ["seccomp_load", "allowlist_syscalls", "deny_dangerous", "match_legitimate_profile"],
+      "works_against": ["Falco, CrowdStrike, SentinelOne - syscall monitoring"]
+    },
+    "namespace_hiding": {
+      "description": "Operate in separate namespaces to hide from host sensors",
+      "implementation": ["unshare_CLONE_NEWPID", "unshare_CLONE_NEWNS", "unshare_CLONE_NEWNET", "unshare_CLONE_NEWUSER"],
+      "works_against": ["Host-based EDRs, container runtime sensors"]
+    }
+  }
+}

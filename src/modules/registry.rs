@@ -33,14 +33,14 @@ impl ModuleRegistry {
         for i in 0..EvasionModule::COUNT {
             if let Some(m) = EvasionModule::from_u8(i as u8) {
                 let ok = match m {
-                    // Cross-platform
+                    // Cross-platform evasion
                     EvasionModule::InterpreterBash      => is_linux || is_macos,
                     EvasionModule::InterpreterPowerShell => is_windows || env.powershell_version > 0,
                     EvasionModule::MemoryOnlyExec       => true,
                     EvasionModule::TimingEvasion        => true,
                     EvasionModule::SignatureEvasion      => true,
                     EvasionModule::BehaviorCamouflage   => true,
-                    // Windows-specific
+                    // Windows-specific evasion
                     EvasionModule::HWBPBypass           => is_windows,
                     EvasionModule::SleepObfuscation     => is_windows,
                     EvasionModule::GhostStack           => is_windows,
@@ -52,6 +52,14 @@ impl ModuleRegistry {
                     EvasionModule::ProcessHollow        => is_windows,
                     EvasionModule::PoolParty            => is_windows,
                     EvasionModule::TokenTheft           => is_windows && has_admin,
+                    // Persistence (cross-platform)
+                    EvasionModule::SystemdUser          => is_linux,
+                    EvasionModule::CronAtReboot         => is_linux,
+                    EvasionModule::LaunchdAgent         => is_macos,
+                    EvasionModule::RegistryRun          => is_windows,
+                    EvasionModule::WmiSubscription      => is_windows,
+                    EvasionModule::ScheduledTask        => is_windows,
+                    EvasionModule::ServiceInstall       => is_windows && has_admin,
                 };
                 if ok { available.push(m); }
             }

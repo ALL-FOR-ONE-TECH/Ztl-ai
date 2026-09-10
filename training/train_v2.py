@@ -275,22 +275,51 @@ def generate_v2_data(n: int = 5000) -> pd.DataFrame:
         p_hollow = 0.05 + 0.35*has_kd + 0.25*int(edr==CS) + 0.20*int(edr==S1)
         p_hollow += 0.10*int(edr==CB) + 0.10*mem_scan
 
-        # timing_evasion: sandbox timing tricks — detected by sandbox-aware EDRs
+# timing_evasion: sandbox timing tricks — detected by sandbox-aware EDRs
         # DETERMINISTIC: relevant to sandbox state, not random
+        # KEY: timing_evasion is SAFE in sandbox (legitimate behavior), RISKY on real systems with EDR
         is_sandbox = int(ram_gb<=4 or proc<28 or hv_bit or vgpu or sand_user or upt_min<10)
-        p_timing = 0.05 + 0.30*int(edr in(CS,S1)) + 0.40*is_sandbox
-        p_timing += 0.10*int(upt_min < 5) - 0.10*int(ram_gb >= 16)
-
+        # In sandbox: timing checks are expected (legit apps do them) -> LOW detection
+        # On real systems with EDR: timing checks look suspicious -> HIGHER detection
+        if is_sandbox:
+            p_timing = 0.03 + 0.10*int(edr in (CS, S1))  # Very safe in sandbox
+        else:
+            # Real system: EDRs flag timing checks as evasion
+            p_timing = 0.15 + 0.35*int(edr in (CS, S1)) + 0.20*int(edr == DEFENDER) + 0.15*mem_scan + 0.10*has_kd
+            # High uptime legitimate systems don't do timing checks as much
+            p_timing -= 0.05 * int(upt_min > 50000)
+            # Many processes = server, timing checks less suspicious
+            p_timing -= 0.05 * int(proc > 150)
+        
         # signature_evasion: polymorphic bytes — EDR ML models catch patterns
         p_sig = 0.05 + 0.35*int(edr==CS) + 0.25*int(edr==S1) + 0.15*int(edr==DEFENDER)
         p_sig += 0.10*mem_scan - 0.05*int(edr==NONE)
-
-        # behavior_camouflage: mimicking legit app — process ancestry matters
-        # DETERMINISTIC: proxy/TLS inspection raises detection; sandbox lowers risk
-        p_beh = 0.08 + 0.35*int(edr==CS) + 0.20*int(edr==S1)
-        p_beh += 0.15*int(tls_insp and edr!=NONE)   # corp network = more scrutiny
-        p_beh -= 0.12*int(edr==NONE)
-        p_beh += 0.10*sysmon + 0.05*int(desk_files < 5)
+        
+        # behavior_camouflage: mimicking legit app — STRONG signals needed
+        # SAFE: no EDR, high uptime, many processes (server), legitimate parent
+        # RISKY: TLS inspection + EDR, CS/S1 behavioral AI, sysmon, few desktop files (sandbox)
+        p_beh = 0.05
+        if edr == NONE:
+            p_beh = 0.03  # Very safe with no EDR
+        elif edr == CS:
+            # CS Ranger ML - behavioral camouflage detected unless very good
+            p_beh = 0.25 + 0.20*int(tls_insp) + 0.15*sysmon + 0.10*int(desk_files < 5)
+            # High uptime server = more legitimate behavior patterns
+            p_beh -= 0.10 * int(upt_min > 20000)
+            p_beh -= 0.10 * int(proc > 200)
+        elif edr == S1:
+            # SentinelOne Ranger - behavioral AI
+            p_beh = 0.20 + 0.15*int(tls_insp) + 0.15*sysmon
+            p_beh -= 0.08 * int(upt_min > 20000)
+        elif edr == DEFENDER:
+            p_beh = 0.15 + 0.10*sysmon
+        elif edr == ELASTIC:
+            p_beh = 0.18 + 0.15*sysmon
+        else:
+            p_beh = 0.10 + 0.10*sysmon
+        
+        # Clamp behavior camouflage
+        p_beh = max(0.02, min(0.95, p_beh))
 
         # token_theft: needs admin; monitored by CS + S1 via Token duplication
         p_token = 0.05 if not admin else (
@@ -306,9 +335,59 @@ def generate_v2_data(n: int = 5000) -> pd.DataFrame:
         p_wmi_sub  = 0.05 + 0.45*int(edr==CS) + 0.25*int(edr==S1) + 0.10*sysmon
         p_sched    = 0.05 + 0.70*int(edr==DEFENDER) + 0.30*int(edr==CS) + 0.20*int(edr==S1) + 0.25*sysmon
         p_svc      = 0.05 + 0.35*has_kd + 0.25*int(edr==CS) + 0.20*int(edr==S1) + 0.10*int(admin==0)
-        p_sysd     = 0.05 if os_t not in(1,4) else (0.10 + 0.20*int(selinux==2) + 0.15*apparmor + 0.10*int(edr==ELASTIC))
-        p_cron     = 0.03 if os_t not in(1,4) else (0.05 + 0.15*apparmor + 0.05*int(edr==ELASTIC))
-        p_launchd  = 0.05 if os_t != 2 else (0.10 + 0.15*sip + 0.20*int(edr==CS))
+        
+        # systemd_user: STRONG signal - SELinux enforcing + AppArmor = LOW detection (safe), Elastic = HIGH detection
+        # No EDR + SELinux enforcing = 0.03 (very safe), Elastic + no hardening = 0.65 (risky)
+        if os_t not in (1,4):
+            p_sysd = 0.05
+        else:
+            base_sysd = 0.08
+            # SELinux enforcing makes systemd_user SAFER (integrated with MAC)
+            base_sysd -= 0.05 * int(selinux == 2)
+            # AppArmor makes it slightly safer
+            base_sysd -= 0.03 * apparmor
+            # Elastic EDR specifically monitors systemd
+            base_sysd += 0.55 * int(edr == ELASTIC)
+            # CS/S1 monitor systemd less
+            base_sysd += 0.10 * int(edr in (CS, S1))
+            # Defender has some monitoring
+            base_sysd += 0.08 * int(edr == DEFENDER)
+            # High uptime = legitimate systemd services
+            base_sysd -= 0.05 * int(upt_min > 10000)
+            p_sysd = base_sysd
+        
+        # cron_at_reboot: LOW risk on hardened Linux, HIGHER on unhardened
+        # No EDR + SELinux enforcing = 0.02 (very safe), No hardening + Elastic = 0.35
+        if os_t not in (1,4):
+            p_cron = 0.03
+        else:
+            base_cron = 0.05
+            # SELinux enforcing makes cron riskier (more visible)
+            base_cron += 0.08 * int(selinux == 2)
+            # AppArmor makes cron riskier
+            base_cron += 0.05 * apparmor
+            # Elastic monitors cron heavily
+            base_cron += 0.25 * int(edr == ELASTIC)
+            # CS/S1 monitor cron
+            base_cron += 0.15 * int(edr in (CS, S1))
+            # No EDR = cron is very safe
+            base_cron -= 0.03 * int(edr == NONE)
+            p_cron = base_cron
+        
+        # launchd_agent: macOS - SIP = HIGH risk (blocks), No SIP = MODERATE, CS = HIGH
+        if os_t != 2:
+            p_launchd = 0.05
+        else:
+            base_launchd = 0.10
+            # SIP enabled = launchd agents are monitored/blocked
+            base_launchd += 0.50 * sip
+            # CS has strong macOS monitoring
+            base_launchd += 0.35 * int(edr == CS)
+            # Cylance monitors launchd
+            base_launchd += 0.25 * int(edr == CYLANCE)
+            # No EDR = relatively safe
+            base_launchd -= 0.05 * int(edr == NONE)
+            p_launchd = base_launchd
 
         # Clamp all probabilities
         def clamp(p): return float(np.clip(p, 0.02, 0.97))
@@ -359,8 +438,16 @@ def load_training_data(script_dir: Path) -> pd.DataFrame:
     frames = []
     data_dir = script_dir / "data"
 
+    # Load v3 synthetic data (stratified with strong signals)
+    synthetic_v3_path = data_dir / "synthetic_v3.csv"
+    if synthetic_v3_path.exists():
+        df = pd.read_csv(synthetic_v3_path)
+        frames.append(df)
+        print(f"  Loaded {len(df)} samples from synthetic_v3.csv")
+
+    # Load v2 synthetic as fallback
     synthetic_path = data_dir / "synthetic.csv"
-    if synthetic_path.exists():
+    if synthetic_path.exists() and not synthetic_v3_path.exists():
         df = pd.read_csv(synthetic_path)
         frames.append(df)
         print(f"  Loaded {len(df)} samples from {synthetic_path.name}")

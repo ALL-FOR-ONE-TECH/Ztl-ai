@@ -1,0 +1,229 @@
+{
+  "cve_database": "server_exploitation",
+  "version": "1.0",
+  "description": "Curated CVE data for server/container/cloud exploitation relevant to AI model training",
+  "last_updated": "2025-01",
+  "categories": {
+    "container_escape": [
+      {
+        "cve": "CVE-2024-21626",
+        "name": "runc container escape via WORKDIR",
+        "cvss": 8.6,
+        "year": 2024,
+        "affected": ["runc < 1.1.12", "containerd < 1.6.28", "Docker < 25.0.1", "Kubernetes < 1.28.1"],
+        "technique": "WORKDIR race condition allows host filesystem access",
+        "exploit_available": true,
+        "edr_detection": ["Falco: proc_execve_workdir", "CrowdStrike: container_escape_workdir", "Sysdig: runc_workdir_escape"],
+        "server_context": "High impact on multi-tenant Kubernetes clusters"
+      },
+      {
+        "cve": "CVE-2022-0811",
+        "name": "CRI-O container escape via sysctl",
+        "cvss": 8.8,
+        "year": 2022,
+        "affected": ["CRI-O < 1.21.4", "CRI-O < 1.22.1", "CRI-O < 1.23.0"],
+        "technique": "Malicious sysctl in pod annotation escapes to host",
+        "exploit_available": true,
+        "edr_detection": ["Falco: sysctl_container_escape", "CrowdStrike: cri_o_sysctl_escape"]
+      },
+      {
+        "cve": "CVE-2022-0185",
+        "name": "Linux kernel heap overflow in legacy_parse_param",
+        "cvss": 9.8,
+        "year": 2022,
+        "affected": ["Linux kernel < 5.16.11", "Ubuntu 20.04/22.04", "RHEL 8/9", "Debian 11"],
+        "technique": "Unprivileged user namespace + fsconfig/fsmount -> root",
+        "exploit_available": true,
+        "edr_detection": ["Falco: unpriv_userns", "CrowdStrike: kernel_exploit_legacy_parse", "SentinelOne: kernel_heap_overflow"]
+      },
+      {
+        "cve": "CVE-2021-22555",
+        "name": "Linux kernel netfilter heap OOB write",
+        "cvss": 7.8,
+        "year": 2021,
+        "affected": ["Linux kernel 2.6.19 - 5.11", "Ubuntu 20.04", "Debian 10/11", "RHEL 8"],
+        "technique": "Netfilter table manipulation -> kernel R/W -> root",
+        "exploit_available": true,
+        "edr_detection": ["Falco: netfilter_exploit", "CrowdStrike: kernel_netfilter_exploit"]
+      }
+    ],
+    "kubernetes": [
+      {
+        "cve": "CVE-2023-5528",
+        "name": "Kubernetes bypass of seccomp profile enforcement",
+        "cvss": 7.2,
+        "year": 2023,
+        "affected": ["Kubernetes < 1.27.9", "< 1.28.5", "< 1.29.0"],
+        "technique": "Pod with hostNetwork + hostPID bypasses seccomp",
+        "exploit_available": true,
+        "edr_detection": ["Falco: k8s_seccomp_bypass", "Aqua: k8s_hostnetwork_bypass"]
+      },
+      {
+        "cve": "CVE-2021-25741",
+        "name": "Kubernetes credential leakage in CSI driver",
+        "cvss": 6.5,
+        "year": 2021,
+        "affected": ["Kubernetes CSI drivers", "Multiple storage providers"],
+        "technique": "Service account tokens exposed via CSI volume context",
+        "exploit_available": true,
+        "edr_detection": ["Falco: k8s_csi_token_leak", "Sysdig: k8s_credential_exposure"]
+      },
+      {
+        "cve": "CVE-2020-8554",
+        "name": "Kubernetes man-in-the-middle via LoadBalancer/ExternalIP",
+        "cvss": 6.8,
+        "year": 2020,
+        "affected": ["Kubernetes < 1.18.14", "< 1.19.6", "< 1.20.2"],
+        "technique": "Intercept traffic by creating LoadBalancer service with externalIP",
+        "exploit_available": true,
+        "edr_detection": ["Falco: k8s_mitm_loadbalancer", "CrowdStrike: k8s_service_hijack"]
+      }
+    ],
+    "cloud_provider": [
+      {
+        "cve": "CVE-2023-3519",
+        "name": "NetScaler ADC/Gateway RCE",
+        "cvss": 9.8,
+        "year": 2023,
+        "affected": ["Citrix ADC < 13.1-49.13", "Citrix Gateway < 13.1-49.13"],
+        "technique": "Unauthenticated stack buffer overflow",
+        "exploit_available": true,
+        "edr_detection": ["CrowdStrike: netscaler_rce", "Defender: netscaler_exploit"]
+      },
+      {
+        "cve": "CVE-2022-47966",
+        "name": "ManageEngine ADSelfService Plus RCE",
+        "cvss": 9.8,
+        "year": 2022,
+        "affected": ["ADSelfService Plus < 6113"],
+        "technique": "Authentication bypass + deserialization",
+        "exploit_available": true,
+        "edr_detection": ["CrowdStrike: manageengine_rce", "SentinelOne: manageengine_deserialization"]
+      },
+      {
+        "cve": "CVE-2021-44228",
+        "name": "Log4Shell (Log4j2 RCE)",
+        "cvss": 10.0,
+        "year": 2021,
+        "affected": ["Log4j 2.0-beta9 - 2.14.1", "Ubiquitous in Java enterprise apps"],
+        "technique": "JNDI lookup via LDAP/RMI/DNS -> remote code execution",
+        "exploit_available": true,
+        "edr_detection": ["ALL EDRs: log4shell_jndi", "Falco: log4j_jndi_lookup", "Wazuh: log4j_exploit_attempt"]
+      },
+      {
+        "cve": "CVE-2023-22515",
+        "name": "Confluence Data Center/OOB RCE",
+        "cvss": 10.0,
+        "year": 2023,
+        "affected": ["Confluence Data Center < 8.3.3", "< 8.4.3", "< 8.5.2"],
+        "technique": "OOB write via XWork2 parameter interceptor",
+        "exploit_available": true,
+        "edr_detection": ["CrowdStrike: confluence_rce", "Defender: confluence_exploit"]
+      }
+    ],
+    "linux_kernel": [
+      {
+        "cve": "CVE-2024-1086",
+        "name": "Linux kernel nf_tables use-after-free",
+        "cvss": 7.8,
+        "year": 2024,
+        "affected": ["Linux kernel < 6.7.0", "Ubuntu 22.04/23.10", "Debian 12", "RHEL 9"],
+        "technique": "nf_tables batch transaction UAF -> kernel R/W",
+        "exploit_available": true,
+        "edr_detection": ["Falco: nftables_uaf", "CrowdStrike: kernel_nftables_exploit", "SentinelOne: kernel_uaf"]
+      },
+      {
+        "cve": "CVE-2023-4911",
+        "name": "Looney Tunables (GLIBC_TUNABLES)",
+        "cvss": 7.8,
+        "year": 2023,
+        "affected": ["glibc 2.34 - 2.37", "Ubuntu 22.04/23.04", "Debian 12/13", "Fedora 37/38", "RHEL 9"],
+        "technique": "Dynamic linker buffer overflow via GLIBC_TUNABLES env",
+        "exploit_available": true,
+        "edr_detection": ["CrowdStrike: glibc_tunables", "Falco: glibc_tunables_exploit", "SentinelOne: ld_so_exploit"]
+      },
+      {
+        "cve": "CVE-2023-2640",
+        "name": "Ubuntu OverlayFS privilege escalation",
+        "cvss": 7.8,
+        "year": 2023,
+        "affected": ["Ubuntu 23.04, 22.04, 20.04, 18.04"],
+        "technique": "OverlayFS + unprivileged user namespace -> root",
+        "exploit_available": true,
+        "edr_detection": ["Falco: overlayfs_pe", "CrowdStrike: ubuntu_overlayfs_exploit"]
+      },
+      {
+        "cve": "CVE-2023-22809",
+        "name": "Sudo heap overflow (Baron Samedit v2)",
+        "cvss": 7.8,
+        "year": 2023,
+        "affected": ["sudo < 1.9.12p2"],
+        "technique": "Heap overflow in sudoers parsing via environment variable",
+        "exploit_available": true,
+        "edr_detection": ["CrowdStrike: sudo_heap_overflow", "Falco: sudo_exploit", "Defender: sudo_cve_2023_22809"]
+      }
+    ],
+    "web_application": [
+      {
+        "cve": "CVE-2024-23897",
+        "name": "Jenkins CLI arbitrary file read -> RCE",
+        "cvss": 9.8,
+        "year": 2024,
+        "affected": ["Jenkins < 2.442", "< LTS 2.426.3"],
+        "technique": "Argument injection in CLI -> file read -> RCE via agent",
+        "exploit_available": true,
+        "edr_detection": ["CrowdStrike: jenkins_cli_rce", "Defender: jenkins_exploit"]
+      },
+      {
+        "cve": "CVE-2023-34362",
+        "name": "MOVEit Transfer SQL injection",
+        "cvss": 9.8,
+        "year": 2023,
+        "affected": ["MOVEit Transfer < 2023.0.1"],
+        "technique": "SQLi in web interface -> webshell deployment",
+        "exploit_available": true,
+        "edr_detection": ["CrowdStrike: moveit_sqli", "SentinelOne: moveit_webshell"]
+      },
+      {
+        "cve": "CVE-2022-22965",
+        "name": "Spring4Shell (Spring Framework RCE)",
+        "cvss": 9.8,
+        "year": 2022,
+        "affected": ["Spring Framework < 5.3.18", "< 5.2.20", "Java 9+"],
+        "technique": "Data binding RCE via class module access",
+        "exploit_available": true,
+        "edr_detection": ["CrowdStrike: spring4shell", "Falco: spring_rce", "Defender: spring_exploit"]
+      }
+    ],
+    "supply_chain": [
+      {
+        "cve": "CVE-2024-3094",
+        "name": "XZ Utils backdoor (supply chain)",
+        "cvss": 10.0,
+        "year": 2024,
+        "affected": ["xz 5.6.0, 5.6.1", "Fedora 40/41", "Debian sid", "openSUSE Tumbleweed", "Kali"],
+        "technique": "Malicious m4 macro injects code into liblzma -> sshd auth bypass",
+        "exploit_available": true,
+        "edr_detection": ["CrowdStrike: xz_backdoor", "SentinelOne: xz_supply_chain", "Falco: xz_liblzma_exploit"]
+      }
+    ]
+  },
+  "training_labels": {
+    "exploitation_success_rate": {
+      "container_escape": 0.65,
+      "kubernetes": 0.55,
+      "cloud_provider": 0.45,
+      "linux_kernel": 0.70,
+      "web_application": 0.60,
+      "supply_chain": 0.30
+    },
+    "edr_detection_rates": {
+      "CrowdStrike": 0.75,
+      "SentinelOne": 0.70,
+      "Defender": 0.55,
+      "Falco": 0.60,
+      "Wazuh": 0.40,
+      "Sysdig": 0.65
+    }
+  }
+}

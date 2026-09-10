@@ -1,0 +1,154 @@
+{
+  "c2_protocol_database": "stealth_beacon_communications",
+  "version": "1.0",
+  "description": "Actionable C2 beacon protocols with OPSEC for server environments",
+  "profiles": {
+    "teams_mimic": {
+      "description": "Mimic Microsoft Teams desktop client heartbeat traffic",
+      "protocol": "HTTPS/2",
+      "destination": "teams.microsoft.com, *.teams.microsoft.com",
+      "ja3_fingerprint": "771,4865-4867-4866-49195-49199-52393-52392-49196-49200-49162-49161-49171-49172-156-157-47-53,0-23-65281-10-11-35-16-5-13-18-51-45-43-27-21,29-23-24,0",
+      "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Teams/1.6.00.12345 Chrome/114.0.5735.198 Electron/25.3.1 Safari/537.36",
+      "headers": {
+        "Accept": "application/json, text/plain, */*",
+        "Accept-Language": "en-US,en;q=0.9",
+        "Accept-Encoding": "gzip, deflate, br",
+        "Origin": "https://teams.microsoft.com",
+        "Referer": "https://teams.microsoft.com/",
+        "Sec-Fetch-Dest": "empty",
+        "Sec-Fetch-Mode": "cors",
+        "Sec-Fetch-Site": "same-origin",
+        "x-ms-client-request-id": "uuid_v4",
+        "x-ms-correlation-id": "uuid_v4"
+      },
+      "beacon_format": {
+        "interval": "30-60s base + 35% jitter",
+        "payload": "encrypted_json_in_websocket_frame",
+        "encryption": "AES-256-GCM + Curve25519 ECDH",
+        "message_types": ["heartbeat", "task_request", "result_upload", "file_transfer", "shell_interactive"]
+      },
+      "evasion": ["valid_tls_cert", "cdn_fronting", "http2_multiplexing", "websocket_upgrade"],
+      "server_context": "Works in corporate environments with Office 365"
+    },
+    "windows_update_mimic": {
+      "description": "Mimic Windows Update / Delivery Optimization traffic",
+      "protocol": "HTTPS/2 + HTTP/3 (QUIC)",
+      "destination": "*.delivery.mp.microsoft.com, *.dl.delivery.mp.microsoft.com, *.windowsupdate.com",
+      "ja3_fingerprint": "771,4865-4867-4866-49195-49199-52393-52392-49196-49200-49162-49161-49171-49172-156-157-47-53,0-23-65281-10-11-35-16-5-13-18-51-45-43-27-21,29-23-24,0",
+      "user_agent": "Microsoft-Delivery-Optimization/10.0.22631.1",
+      "headers": {
+        "Accept": "*/*",
+        "Accept-Encoding": "gzip, deflate",
+        "X-Microsoft-Update": "1",
+        "X-DO-Version": "10.0.22631.1",
+        "X-DO-Client": "WindowsUpdate"
+      },
+      "beacon_format": {
+        "interval": "60-300s base + 50% jitter",
+        "payload": "encrypted_binary_in_range_requests",
+        "encryption": "AES-256-GCM + X25519",
+        "message_types": ["ping", "task_pull", "result_push", "update_check"]
+      },
+      "evasion": ["valid_microsoft_cert", "range_requests_mimic", "cdn_fronting_akamai", "quic_preferred"],
+      "server_context": "Less suspicious on Windows servers, suspicious on Linux"
+    },
+    "dns_over_https": {
+      "description": "DNS-over-HTTPS beacon for strict firewall environments",
+      "protocol": "DoH (RFC 8484) over HTTPS/2",
+      "destination": "cloudflare-dns.com, dns.google, dns.quad9.net, custom_doh_resolver",
+      "ja3_fingerprint": "771,4865-4867-4866-49195-49199-52393-52392-49196-49200,0-23-65281-10-11-35-16-5-13-18-51-45-43-27-21,29-23-24,0",
+      "user_agent": "Mozilla/5.0 (compatible; DoH-client/1.0)",
+      "headers": {
+        "Accept": "application/dns-message",
+        "Content-Type": "application/dns-message",
+        "Accept-Encoding": "gzip"
+      },
+      "beacon_format": {
+        "interval": "120-600s base + 75% jitter",
+        "payload": "DNS_TXT_record_encoded_commands",
+        "encoding": "base64url + AES-256-GCM",
+        "message_types": ["query_A", "query_TXT", "query_NULL", "response_cname"]
+      },
+      "evasion": ["valid_doh_provider", "encrypted_dns", "no_sni_leak", "padding"],
+      "server_context": "Works on Linux servers, bypasses most DNS inspection"
+    },
+    "generic_https": {
+      "description": "Fallback randomized HTTPS beacon with domain rotation",
+      "protocol": "HTTPS/1.1 + HTTPS/2",
+      "destination": "rotated_domains (compromised_legitimate, typosquat, aged_domains)",
+      "ja3_fingerprint": "randomized_per_beacon",
+      "user_agent": "rotated_from_chrome_firefox_edge_safari_ua_list",
+      "headers": "randomized_subset_of_browser_headers",
+      "beacon_format": {
+        "interval": "45-180s base + 50% jitter",
+        "payload": "encrypted_json_or_binary",
+        "encryption": "ChaCha20-Poly1305 + X25519",
+        "message_types": ["beacon", "task", "result", "download", "upload"]
+      },
+      "evasion": ["domain_rotation", "ja3_randomization", "header_randomization", "tls_fingerprint_randomization", "cdn_fronting"],
+      "server_context": "Universal fallback, higher detection risk"
+    },
+    "cloud_api_tunneling": {
+      "description": "Tunnel C2 through legitimate cloud provider APIs",
+      "providers": {
+        "aws": ["SSM SendCommand", "Lambda Invoke", "API Gateway", "AppSync", "IoT Core MQTT", "SQS/SNS"],
+        "gcp": ["Cloud Functions HTTP", "Cloud Run Invoke", "Pub/Sub", "Cloud Scheduler", "Workflows"],
+        "azure": ["Function App HTTP", "Container Apps", "Logic Apps", "Event Grid", "Service Bus"]
+      },
+      "authentication": "Stolen cloud credentials (IMDS, service account keys, workload identity)",
+      "evasion": ["legitimate_api_calls", "valid_credentials", "cloud_log_blending", "rate_limiting"],
+      "server_context": "Highly effective on compromised cloud instances"
+    },
+    "grpc_tunneling": {
+      "description": "gRPC bidirectional streaming for interactive shell",
+      "protocol": "gRPC over HTTP/2 with TLS",
+      "implementation": ["protobuf_defined_messages", "bidirectional_stream", "tls_client_cert_auth", "compression_gzip"],
+      "evasion": ["looks_like_microservice_traffic", "http2_multiplexing", "valid_service_mesh_cert"],
+      "server_context": "Effective in Kubernetes/service mesh environments"
+    }
+  },
+  "beacon_lifecycle": {
+    "staging": {
+      "description": "Initial payload delivery and beacon establishment",
+      "stages": [
+        {"stage": 1, "name": "stager", "size": "<4KB", "function": "download_stage2_execute_memory"},
+        {"stage": 2, "name": "beacon_core", "size": "200-500KB", "function": "full_c2_agent_reflective_load"},
+        {"stage": 3, "name": "modules", "size": "variable", "function": "on_demand_module_load"}
+      ],
+      "delivery_methods": ["curl_pipe_bash", "wget_exec", "python_oneline", "perl_oneline", "bash_oneline", "ssh_deploy", "container_sidecar", "k8s_initcontainer", "cloud_init"]
+    },
+    "checkin": {
+      "description": "Regular beacon heartbeat",
+      "algorithm": "base_interval * (1 ± jitter%) with exponential_backoff_on_failure",
+      "backoff": "3x interval after 3 failures, max 24h",
+      "jitter": "35-75% depending on profile and risk",
+      "missed_checkins": "3 missed = switch_profile, 5 missed = self_destruct"
+    },
+    "task_execution": {
+      "description": "Receive and execute operator tasks",
+      "flow": ["beacon_checkin", "server_responds_task", "beacon_acks", "execute_module", "collect_output", "beacon_upload_result"],
+      "modules": ["shell", "file_transfer", "process_inject", "credential_access", "lateral_move", "persistence", "recon", "cleanup"],
+      "output_handling": ["chunked_upload", "compression", "encryption", "resume_on_interrupt"]
+    },
+    "profile_switching": {
+      "description": "Dynamic C2 profile rotation based on detection",
+      "triggers": ["detection_event", "sandbox_detected", "profile_burned", "operator_command", "schedule"],
+      "rotation": ["teams -> doh -> update -> generic -> cloud_api"],
+      "state_preservation": ["session_keys", "task_queue", "module_cache"]
+    }
+  },
+  "encryption_scheme": {
+    "key_exchange": "X25519 ECDH (ephemeral per session)",
+    "symmetric": "AES-256-GCM or ChaCha20-Poly1305",
+    "authentication": "HMAC-SHA256 or Poly1305",
+    "forward_secrecy": "ephemeral_keys_per_session",
+    "replay_protection": "nonce_counter + timestamp",
+    "key_rotation": "every_100_messages_or_1h"
+  },
+  "traffic_shaping": {
+    "packet_size": "randomized_500_1500_bytes",
+    "timing": "human_like_typing_delays_for_interactive",
+    "burst": "small_bursts_with_idle_periods",
+    "padding": "random_padding_to_fixed_blocks"
+  }
+}

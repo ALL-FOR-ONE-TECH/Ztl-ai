@@ -66,10 +66,18 @@ pub enum EvasionModule {
     BehaviorCamouflage      = 14,  // Mimic legit app behavior
     TokenTheft              = 15,  // Impersonate privileged user
     PoolParty               = 16,  // Thread pool injection
+    // Persistence methods (cross-platform)
+    SystemdUser             = 17,  // systemd --user service — Linux
+    CronAtReboot            = 18,  // @reboot cron — Linux
+    LaunchdAgent            = 19,  // LaunchAgent plist — macOS
+    RegistryRun             = 20,  // HKCU Run key — Windows
+    WmiSubscription         = 21,  // WMI event subscription — Windows
+    ScheduledTask           = 22,  // Task Scheduler — Windows
+    ServiceInstall          = 23,  // Windows service — needs admin
 }
 
 impl EvasionModule {
-    pub const COUNT: usize = 17;
+    pub const COUNT: usize = 24;
 
     pub fn from_u8(v: u8) -> Option<Self> {
         if v < Self::COUNT as u8 {
@@ -97,6 +105,13 @@ impl EvasionModule {
             Self::BehaviorCamouflage    => "behavior_camouflage",
             Self::TokenTheft            => "token_theft",
             Self::PoolParty             => "pool_party",
+            Self::SystemdUser           => "systemd_user",
+            Self::CronAtReboot          => "cron_at_reboot",
+            Self::LaunchdAgent          => "launchd_agent",
+            Self::RegistryRun           => "registry_run",
+            Self::WmiSubscription       => "wmi_subscription",
+            Self::ScheduledTask         => "scheduled_task",
+            Self::ServiceInstall        => "service_install",
         }
     }
 
@@ -107,6 +122,7 @@ impl EvasionModule {
             | Self::IndirectSyscall | Self::DotnetInProcess
             | Self::BofExecution | Self::ProcessHollow | Self::PoolParty
             | Self::InterpreterPowerShell | Self::TokenTheft
+            | Self::RegistryRun | Self::WmiSubscription | Self::ScheduledTask | Self::ServiceInstall
         )
     }
 }

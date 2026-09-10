@@ -1,0 +1,15 @@
+[package]
+name = "ztl-agent"
+version = "0.1.0"
+edition = "2021"
+description = "ZTL-Agent - Penetration testing agent binary"
+
+[dependencies]
+ztl-ai = { path = "..", features = ["agent"] }
+tokio = { version = "1.0", features = ["time", "rt", "rt-multi-thread", "macros", "sync", "fs"] }
+env_logger = "0.11"
+log = "0.4"
+
+[[bin]]
+name = "ztl-agent"
+path = "src/main.rs"

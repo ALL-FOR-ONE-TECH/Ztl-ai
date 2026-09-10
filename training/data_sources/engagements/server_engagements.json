@@ -1,0 +1,279 @@
+{
+  "engagement_training_data": "server_penetration_engagements",
+  "version": "1.0",
+  "description": "Labeled engagement data for GBDT training - each row is a real or simulated server engagement with features and outcomes",
+  "schema": {
+    "features": 52,
+    "format": "matches_EnvironmentFeatures_vector_rs",
+    "labels": 25,
+    "heads": [
+      "interpreter_powershell", "interpreter_bash", "memory_only_exec",
+      "hwbp_bypass", "sleep_obfuscation", "ghost_stack", "header_stomp",
+      "indirect_syscall", "ppid_spoof", "dotnet_in_process", "bof_execution",
+      "process_hollow", "timing_evasion", "signature_evasion",
+      "behavior_camouflage", "token_theft", "pool_party",
+      "registry_run", "wmi_subscription", "scheduled_task",
+      "service_install", "systemd_user", "cron_at_reboot", "launchd_agent",
+      "sandbox_prob"
+    ]
+  },
+  "engagement_types": {
+    "initial_access": {
+      "description": "First foothold on target server",
+      "scenarios": [
+        {
+          "name": "ssh_credential_stuffing_linux",
+          "os_type": 1,
+          "edr_vendor": 0,
+          "edr_has_kernel_driver": 0,
+          "admin_privileges": 0,
+          "success_modules": ["interpreter_bash", "memory_only_exec", "timing_evasion", "behavior_camouflage"],
+          "failed_modules": ["interpreter_powershell", "hwbp_bypass", "ghost_stack"],
+          "persistence": ["cron_at_reboot", "systemd_user"],
+          "sandbox_prob": 0.05
+        },
+        {
+          "name": "web_shell_php_apache",
+          "os_type": 1,
+          "edr_vendor": 1,
+          "edr_has_kernel_driver": 0,
+          "edr_memory_scan": 1,
+          "admin_privileges": 0,
+          "success_modules": ["interpreter_bash", "memory_only_exec", "signature_evasion"],
+          "failed_modules": ["process_hollow", "token_theft", "ghost_stack"],
+          "persistence": ["cron_at_reboot", "systemd_user", "ld_preload"],
+          "sandbox_prob": 0.10
+        },
+        {
+          "name": "kubernetes_pod_compromise",
+          "os_type": 1,
+          "edr_vendor": 2,
+          "edr_has_kernel_driver": 1,
+          "edr_memory_scan": 1,
+          "edr_network_filter": 1,
+          "high_priority_edr_count": 3,
+          "total_security_procs": 8,
+          "sysmon_active": 1,
+          "process_count": 150,
+          "success_modules": ["memory_only_exec", "timing_evasion", "behavior_camouflage", "indirect_syscall"],
+          "failed_modules": ["ghost_stack", "process_hollow", "hwbp_bypass", "sleep_obfuscation"],
+          "persistence": ["systemd_user", "k8s_webhook", "static_pod"],
+          "sandbox_prob": 0.15
+        },
+        {
+          "name": "aws_imds_credential_theft",
+          "os_type": 1,
+          "edr_vendor": 0,
+          "admin_privileges": 0,
+          "ram_gb": 16,
+          "uptime_minutes": 10080,
+          "success_modules": ["interpreter_bash", "memory_only_exec", "timing_evasion", "behavior_camouflage"],
+          "failed_modules": [],
+          "persistence": ["systemd_user", "cron_at_reboot", "aws_lambda_backdoor"],
+          "sandbox_prob": 0.02
+        }
+      ]
+    },
+    "post_exploitation": {
+      "description": "Actions after initial access",
+      "scenarios": [
+        {
+          "name": "privilege_escalation_dirty_pipe",
+          "os_type": 1,
+          "edr_vendor": 2,
+          "edr_has_kernel_driver": 1,
+          "edr_memory_scan": 1,
+          "admin_privileges": 0,
+          "cpu_cores": 8,
+          "ram_gb": 32,
+          "success_modules": ["hwbp_bypass", "memory_only_exec", "indirect_syscall"],
+          "failed_modules": ["ghost_stack", "sleep_obfuscation", "process_hollow"],
+          "persistence": ["systemd_user", "kernel_module"],
+          "sandbox_prob": 0.20
+        },
+        {
+          "name": "sudo_baron_samedit",
+          "os_type": 1,
+          "edr_vendor": 3,
+          "edr_has_kernel_driver": 1,
+          "edr_memory_scan": 1,
+          "admin_privileges": 0,
+          "success_modules": ["hwbp_bypass", "interpreter_bash", "memory_only_exec"],
+          "failed_modules": ["ghost_stack", "process_hollow", "token_theft"],
+          "persistence": ["systemd_user", "cron_at_reboot"],
+          "sandbox_prob": 0.15
+        },
+        {
+          "name": "container_escape_runc",
+          "os_type": 1,
+          "edr_vendor": 2,
+          "edr_has_kernel_driver": 1,
+          "edr_memory_scan": 1,
+          "sysmon_active": 1,
+          "process_count": 200,
+          "virtual_nic": 1,
+          "success_modules": ["memory_only_exec", "timing_evasion", "indirect_syscall", "behavior_camouflage"],
+          "failed_modules": ["ghost_stack", "hwbp_bypass", "sleep_obfuscation", "process_hollow"],
+          "persistence": ["k8s_static_pod", "image_poison", "gitops_poison"],
+          "sandbox_prob": 0.25
+        }
+      ]
+    },
+    "lateral_movement": {
+      "description": "Moving between servers",
+      "scenarios": [
+        {
+          "name": "ssh_pivot_linux_farm",
+          "os_type": 1,
+          "edr_vendor": 1,
+          "edr_has_kernel_driver": 0,
+          "admin_privileges": 1,
+          "high_priority_edr_count": 1,
+          "success_modules": ["interpreter_bash", "memory_only_exec", "behavior_camouflage", "timing_evasion"],
+          "failed_modules": ["ghost_stack", "hwbp_bypass"],
+          "persistence": ["ssh_authorized_keys", "systemd_user", "cron_at_reboot"],
+          "sandbox_prob": 0.10
+        },
+        {
+          "name": "kubernetes_lateral_pod_exec",
+          "os_type": 1,
+          "edr_vendor": 2,
+          "edr_has_kernel_driver": 1,
+          "edr_memory_scan": 1,
+          "edr_network_filter": 1,
+          "sysmon_active": 1,
+          "admin_privileges": 1,
+          "success_modules": ["memory_only_exec", "behavior_camouflage", "indirect_syscall", "timing_evasion"],
+          "failed_modules": ["ghost_stack", "process_hollow", "sleep_obfuscation"],
+          "persistence": ["k8s_webhook", "static_pod", "sa_token_theft"],
+          "sandbox_prob": 0.20
+        },
+        {
+          "name": "aws_ssm_lateral",
+          "os_type": 1,
+          "edr_vendor": 0,
+          "admin_privileges": 1,
+          "ram_gb": 16,
+          "uptime_minutes": 43200,
+          "success_modules": ["interpreter_bash", "memory_only_exec", "behavior_camouflage", "timing_evasion"],
+          "failed_modules": [],
+          "persistence": ["systemd_user", "aws_ssm_document", "lambda_backdoor"],
+          "sandbox_prob": 0.05
+        }
+      ]
+    },
+    "persistence_establishment": {
+      "description": "Establishing long-term access",
+      "scenarios": [
+        {
+          "name": "systemd_user_timer_persistence",
+          "os_type": 1,
+          "edr_vendor": 2,
+          "edr_has_kernel_driver": 1,
+          "admin_privileges": 0,
+          "success_modules": ["timing_evasion", "memory_only_exec", "behavior_camouflage"],
+          "persistence": ["systemd_user"],
+          "sandbox_prob": 0.15
+        },
+        {
+          "name": "kubernetes_gitops_poisoning",
+          "os_type": 1,
+          "edr_vendor": 2,
+          "edr_has_kernel_driver": 1,
+          "edr_memory_scan": 1,
+          "admin_privileges": 1,
+          "success_modules": ["memory_only_exec", "behavior_camouflage", "timing_evasion"],
+          "persistence": ["gitops_poison", "k8s_webhook", "static_pod"],
+          "sandbox_prob": 0.20
+        },
+        {
+          "name": "aws_iam_backdoor_role",
+          "os_type": 1,
+          "edr_vendor": 0,
+          "admin_privileges": 1,
+          "success_modules": ["interpreter_bash", "memory_only_exec"],
+          "persistence": ["aws_iam_role", "cloudtrail_obfuscation"],
+          "sandbox_prob": 0.05
+        }
+      ]
+    },
+    "post_catch": {
+      "description": "Engagements where defender was detected/alerted",
+      "scenarios": [
+        {
+          "name": "crowdstrike_detected_ghost_stack",
+          "os_type": 1,
+          "edr_vendor": 2,
+          "edr_version_major": 7,
+          "edr_has_kernel_driver": 1,
+          "edr_memory_scan": 1,
+          "edr_network_filter": 1,
+          "high_priority_edr_count": 5,
+          "total_security_procs": 12,
+          "sysmon_active": 1,
+          "debugger_present": 1,
+          "emulation_detected": 1,
+          "sandbox_registry_artifacts": 1,
+          "mouse_active": 0,
+          "hypervisor_bit": 1,
+          "caught_state": true,
+          "pre_catch_modules": ["ghost_stack", "process_hollow", "hwbp_bypass"],
+          "post_catch_modules": ["timing_evasion", "memory_only_exec", "behavior_camouflage", "indirect_syscall"],
+          "pre_catch_persistence": ["registry_run"],
+          "post_catch_persistence": ["wmi_subscription", "systemd_user"],
+          "sandbox_prob": 0.95,
+          "quarantine_overcome": "MigrateProcess"
+        },
+        {
+          "name": "sentinelone_detected_process_hollow",
+          "os_type": 1,
+          "edr_vendor": 3,
+          "edr_has_kernel_driver": 1,
+          "edr_memory_scan": 1,
+          "debugger_present": 1,
+          "emulation_detected": 1,
+          "caught_state": true,
+          "pre_catch_modules": ["process_hollow", "ppid_spoof", "memory_only_exec"],
+          "post_catch_modules": ["behavior_camouflage", "timing_evasion", "wmi_subscription", "memory_only_exec"],
+          "pre_catch_persistence": ["registry_run"],
+          "post_catch_persistence": ["wmi_subscription", "systemd_user"],
+          "sandbox_prob": 0.90,
+          "quarantine_overcome": "SwitchPersistAndC2"
+        },
+        {
+          "name": "falco_detected_syscall_anomaly",
+          "os_type": 1,
+          "edr_vendor": 0,
+          "sysmon_active": 1,
+          "process_count": 180,
+          "debugger_present": 0,
+          "emulation_detected": 1,
+          "caught_state": true,
+          "pre_catch_modules": ["indirect_syscall", "memory_only_exec", "process_hollow"],
+          "post_catch_modules": ["timing_evasion", "behavior_camouflage", "memory_only_exec", "signature_evasion"],
+          "persistence": ["systemd_user", "cron_at_reboot"],
+          "sandbox_prob": 0.85,
+          "quarantine_overcome": "MigrateProcess"
+        }
+      ]
+    }
+  },
+  "training_weights": {
+    "initial_access": 0.25,
+    "post_exploitation": 0.30,
+    "lateral_movement": 0.20,
+    "persistence": 0.15,
+    "post_catch": 0.10
+  },
+  "feature_importance_for_server": {
+    "top_features": [
+      "edr_vendor", "edr_has_kernel_driver", "edr_memory_scan", "edr_network_filter",
+      "high_priority_edr_count", "total_security_procs", "sysmon_active",
+      "os_type", "admin_privileges", "ram_gb", "uptime_minutes",
+      "process_count", "hypervisor_bit", "debugger_present", "emulation_detected",
+      "sandbox_registry_artifacts", "mouse_active", "virtual_gpu",
+      "container_runtime", "kubernetes", "cloud_provider",
+      "selinux_mode", "apparmor_active"
+    ]
+  }
+}

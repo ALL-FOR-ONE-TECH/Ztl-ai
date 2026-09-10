@@ -10,7 +10,7 @@
 
 use crate::features::{self, vector::EnvironmentFeatures};
 use crate::ai::{self, decisions::*, feedback::{Outcome, OutcomeRecord, OutcomeStore}};
-use crate::agent::driver::{KernelDriver, DriverCapabilities};
+use crate::kernel::driver::{KernelDriver, DriverCapabilities};
 use std::time::Duration;
 
 /// The main AI controller — create one at startup, call `execute_evasion_sequence()`.
