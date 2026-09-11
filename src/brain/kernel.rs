@@ -5,6 +5,15 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct DriverCaps {
+    pub loaded: bool,
+    pub dkom: bool,
+    pub etw_patch: bool,
+    pub edr_intercept: bool,
+    pub syscall_unhook: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct KernelMap {
     pub os_type: OSType,
     pub version: KernelVersion,
@@ -27,6 +36,7 @@ pub struct KernelMap {
     pub tsx_async_abort: bool,
     pub srbds_mitigation: bool,
     pub mmio_stale_data: bool,
+    pub driver_caps: DriverCaps,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -172,13 +182,14 @@ impl KernelAnalyzer {
         let os_type = self.detect_os_type(env);
         let version = self.detect_version(env);
         let arch = self.detect_arch(env);
+        let version_for_syscalls = version.clone();
         
         KernelMap {
             os_type,
             version,
             architecture: arch,
             memory_layout: self.map_memory(env, &os_type, arch),
-            syscall_table: self.map_syscalls(&os_type, &version),
+            syscall_table: self.map_syscalls(&os_type, &version_for_syscalls),
             security_modules: self.detect_security_modules(env, &os_type),
             hot_patches: self.detect_hot_patches(&os_type),
             kptr_restrict: self.read_kptr_restrict(&os_type),
@@ -195,6 +206,13 @@ impl KernelAnalyzer {
             tsx_async_abort: self.check_tsx(&os_type),
             srbds_mitigation: self.check_srbds(&os_type),
             mmio_stale_data: self.check_mmio(&os_type),
+            driver_caps: DriverCaps {
+                loaded: false,
+                dkom: false,
+                etw_patch: false,
+                edr_intercept: false,
+                syscall_unhook: false,
+            },
         }
     }
 
@@ -417,6 +435,18 @@ impl KernelAnalyzer {
     fn check_tsx(&self, _os: &OSType) -> bool { true }
     fn check_srbds(&self, _os: &OSType) -> bool { true }
     fn check_mmio(&self, _os: &OSType) -> bool { true }
+
+    fn detect_version(&self, env: &crate::features::vector::EnvironmentFeatures) -> KernelVersion {
+        KernelVersion {
+            major: env.os_major,
+            minor: env.os_build as u8,
+            patch: 0,
+            abi: "unknown".into(),
+            compile_time: 0,
+            compiler: "unknown".into(),
+            config_hash: "".into(),
+        }
+    }
 }
 
 impl Default for MemoryLayout {

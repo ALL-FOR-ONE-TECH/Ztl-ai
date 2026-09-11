@@ -12,6 +12,8 @@ pub mod language;
 pub mod beacon;
 pub mod install;
 pub mod calc;
+pub mod enumerator;
+pub mod attacker;
 
 use crate::features::vector::EnvironmentFeatures;
 use crate::ai::decisions::{C2Profile, EvasionModule, SleepConfig};

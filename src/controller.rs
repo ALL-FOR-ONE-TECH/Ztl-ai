@@ -78,6 +78,12 @@ impl AIController {
     /// Get the driver capabilities.
     pub fn driver_caps(&self) -> &DriverCapabilities { &self.driver.caps }
 
+    /// Get the outcome store for online learning.
+    pub fn outcomes(&self) -> &OutcomeStore { &self.outcomes }
+
+    /// Get mutable reference to outcome store for recording outcomes.
+    pub fn outcomes_mut(&mut self) -> &mut OutcomeStore { &mut self.outcomes }
+
     /// Execute the AI-selected evasion sequence.
     ///
     /// Tries ranked modules in order. On detection:

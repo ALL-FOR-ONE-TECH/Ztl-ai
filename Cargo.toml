@@ -15,7 +15,7 @@ kernel-driver = []
 agent = []
 
 [workspace]
-members = ["ztl-agent"]
+members = ["ztl-agent", "ztl-defense", "ztl-adversarial", "ztl-enumerate"]
 
 [lib]
 name = "ztl_ai"
@@ -33,19 +33,23 @@ overflow-checks = false
 # ── Core (all platforms) ──────────────────────────────────────────────────────
 [dependencies]
 serde       = { version = "1.0", features = ["derive"] }
-bincode     = "1.3"          # model serialization (compact, fast)
-rand        = "0.8"          # jitter + timing
+bincode     = "1.3"
+rand        = "0.8"
 log         = "0.4"
 once_cell   = "1.18"
-blake3      = "1.5"          # fast hashing for env fingerprints
-aes-gcm     = "0.10"         # encrypt the outcome store on disk
+blake3      = "1.5"
+aes-gcm     = "0.10"
 zeroize     = "1.6"
 tokio       = { version = "1.0", features = ["time", "rt", "rt-multi-thread", "macros", "sync", "fs"] }
 async-trait = "0.1"
-flate2      = "1.0"          # deflate decompression for embedded GBDT model (3:1 ratio → <500KB)
+flate2      = "1.0"
+
+# eBPF for real-time kernel monitoring (Linux)
+# aya         = { version = "0.11", features = ["async", "maps"] }
+# aya-log     = "0.11"
 
 # Agent dependencies
-reqwest     = { version = "0.12", features = ["json", "rustls-tls", "gzip", "brotli"] }
+reqwest     = { version = "0.12", features = ["json", "rustls-tls", "gzip", "brotli", "blocking"] }
 base64      = "0.22"
 urlencoding = "2.1"
 hostname    = "0.3"
@@ -55,6 +59,10 @@ thiserror   = "1.0"
 fastrand    = "2.0"
 env_logger  = "0.11"
 serde_json  = "1.0"
+
+# Container/namespaces for isolation
+nix         = "0.27"
+libc        = "0.2"
 
 # ── Windows ───────────────────────────────────────────────────────────────────
 [target.'cfg(target_os = "windows")'.dependencies]

@@ -23,13 +23,16 @@ pub mod modules;
 pub mod controller;
 pub mod agent;
 pub mod kernel;
+pub mod brain;
+pub mod defense;
 
 pub use controller::{AIController, ModuleExecutor, ExecutionResult, AIError};
 pub use features::vector::EnvironmentFeatures;
 pub use features::apply_sim_overrides;
 pub use ai::decisions::AIDecision;
-pub use ai::feedback::OutcomeStore;
+pub use ai::feedback::{OutcomeStore, Outcome, OutcomeRecord};
 pub use kernel::driver::{KernelDriver, DriverCapabilities, query_capabilities};
+pub use defense::{DefenseMonitor, DefenseAlert, DefenseState, AttackerAction, AttackerActionType, AlertSeverity, AlertSource};
 
 #[cfg(feature = "agent")]
 pub use agent::executor::{AgentExecutor, run_agent};

@@ -2,6 +2,8 @@ pub mod inference;
 pub mod decisions;
 pub mod feedback;
 
+pub use feedback::{Outcome, OutcomeRecord, OutcomeStore, TelemetrySummary};
+
 use crate::features::vector::EnvironmentFeatures;
 use decisions::*;
 use inference::GBDTModel;
