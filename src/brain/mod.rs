@@ -14,6 +14,11 @@ pub mod install;
 pub mod calc;
 pub mod enumerator;
 pub mod attacker;
+pub mod ebpf_tracer;
+pub mod ptrace_inject;
+pub mod c2_implant;
+pub mod container_escape;
+pub mod credential_dump;
 
 use crate::features::vector::EnvironmentFeatures;
 use crate::ai::decisions::{C2Profile, EvasionModule, SleepConfig};
