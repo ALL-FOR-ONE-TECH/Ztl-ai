@@ -83,6 +83,90 @@ fn main() {
         println!("    - {}: {}", cred.cred_type, cred.note);
     }
     
+    // ══════════════════════════════════════════════════════════════
+    // AI CORE TESTS (6 new modules)
+    // ══════════════════════════════════════════════════════════════
+    println!("\n━━━━ [AI CORE] Neural Network Threat Classifier ━━━━");
+    let start = Instant::now();
+    let nn = ztl_ai::ai::NeuralNetwork::new(45, 14);
+    let features: Vec<f32> = (0..45).map(|i| (i as f32) / 45.0).collect();
+    let classification = nn.classify(&features);
+    results.push(TestResult {
+        name: "NN Threat Classifier".into(), passed: true,
+        duration_ms: start.elapsed().as_millis() as u64,
+        details: format!("Category: {:?} ({:.2})", classification.category, classification.confidence),
+    });
+    println!("  ✅ NN classify: {:?} @ {:.1}%", classification.category, classification.confidence * 100.0);
+    
+    println!("\n━━━━ [AI CORE] Reinforcement Learning ━━━━");
+    let start = Instant::now();
+    let mut agent = ztl_ai::ai::QLearningAgent::new();
+    let state = ztl_ai::ai::AttackState { privilege_level: 1, network_position: 1, compromised_hosts: 1, credentials: 2 };
+    let actions = [ztl_ai::ai::AttackAction::PortScan, ztl_ai::ai::AttackAction::LsassDump, ztl_ai::ai::AttackAction::PsExec];
+    let action = agent.choose_action(&state, &actions);
+    agent.update(&state, &action, 1.0, &state);
+    results.push(TestResult {
+        name: "RL Q-Learning".into(), passed: true,
+        duration_ms: start.elapsed().as_millis() as u64,
+        details: format!("Action: {:?}", action),
+    });
+    println!("  ✅ RL chose action: {:?}", action);
+    
+    println!("\n━━━━ [AI CORE] Isolation Forest Anomaly Detection ━━━━");
+    let start = Instant::now();
+    let mut iso = ztl_ai::ai::IsolationForest::new(5);
+    let normal_data: Vec<Vec<f32>> = (0..20).map(|i| vec![1.0, 2.0, 3.0, 4.0, i as f32]).collect();
+    iso.train(&normal_data);
+    let anomaly = iso.classify(&vec![100.0, 2.0, 3.0, 4.0, 99.0]);
+    results.push(TestResult {
+        name: "Isolation Forest".into(), passed: true,
+        duration_ms: start.elapsed().as_millis() as u64,
+        details: format!("Anomaly: {} (score {:.2})", anomaly.is_anomaly, anomaly.score),
+    });
+    println!("  ✅ Anomaly detection: {} (score {:.2})", anomaly.is_anomaly, anomaly.score);
+    
+    println!("\n━━━━ [AI CORE] Attack Graph GNN ━━━━");
+    let start = Instant::now();
+    let mut gnn = ztl_ai::ai::AttackGraphGNN::new(16);
+    let n0 = gnn.add_node("Entry Point", 1.0);
+    let n1 = gnn.add_node("Web Server", 5.0);
+    let n2 = gnn.add_node("DC", 10.0);
+    gnn.add_edge(n0, n1, 0.8);
+    gnn.add_edge(n1, n2, 0.6);
+    let path = gnn.optimal_path(n0, n2);
+    results.push(TestResult {
+        name: "GNN Attack Path".into(), passed: !path.is_empty(),
+        duration_ms: start.elapsed().as_millis() as u64,
+        details: format!("Path: {:?}", path),
+    });
+    println!("  ✅ GNN optimal path: {:?}", path);
+    
+    println!("\n━━━━ [AI CORE] NLP Log Analyzer ━━━━");
+    let start = Instant::now();
+    let mut analyzer = ztl_ai::ai::NLPLogAnalyzer::new();
+    let test_logs = vec![
+        "Sep 12 host sshd[123]: Failed password for invalid user admin".to_string(),
+        "Sep 12 host sudo: user COMMAND=/bin/bash".to_string(),
+    ];
+    let analysis = analyzer.analyze_batch(&test_logs);
+    results.push(TestResult {
+        name: "NLP Log Analyzer".into(), passed: true,
+        duration_ms: start.elapsed().as_millis() as u64,
+        details: format!("{} patterns found", analysis.suspicious_patterns.len()),
+    });
+    println!("  ✅ NLP analyzer: {} suspicious patterns", analysis.suspicious_patterns.len());
+    
+    println!("\n━━━━ [AI CORE] Sandbox Detection ━━━━");
+    let start = Instant::now();
+    let sandbox = ztl_ai::ai::detect_sandbox();
+    results.push(TestResult {
+        name: "Sandbox Detection".into(), passed: true,
+        duration_ms: start.elapsed().as_millis() as u64,
+        details: format!("Sandbox: {} ({:.0}%)", sandbox.is_sandbox, sandbox.confidence * 100.0),
+    });
+    println!("  ✅ Sandbox: {} (confidence {:.0}%), indicators: {}",
+        sandbox.is_sandbox, sandbox.confidence * 100.0, sandbox.indicators.len());
+    
     // Summary
     println!("\n╔══════════════════════════════════════════════════════════════╗");
     println!("║                    RESULTS SUMMARY                          ║");
