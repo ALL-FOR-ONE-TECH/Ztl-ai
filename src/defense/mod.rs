@@ -785,6 +785,8 @@ impl BehavioralAnalyzer {
 pub mod deception;
 pub mod log_integrity;
 pub mod cloud_quarantine;
+pub mod binary_integrity;
 pub use deception::{DeceptionEngine, DeceptionConfig, DeceptionEvent, Bait, BaitPacks, ProcessInfo, BackendType, Severity as DeceptionSeverity};
 pub use log_integrity::{LogIntegrityVerifier, LogIntegrityConfig, LogIntegrityEvent, LogIntegrityEventType, Severity as LogIntegritySeverity, LoggingBaseline};
 pub use cloud_quarantine::{CloudQuarantineAnalyzer, CloudQuarantineConfig, CloudQuarantineEvent, CloudQuarantineEventType, Severity as CloudQuarantineSeverity, TelemetryRecord, CloudEndpoint};
+pub use binary_integrity::{BinaryIntegrityMonitor, BinaryIntegrityConfig, BinaryIntegrityEvent, BinaryIntegrityEventType, Severity as BinaryIntegritySeverity, BinaryBaseline};
