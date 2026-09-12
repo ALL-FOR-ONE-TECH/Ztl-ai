@@ -781,3 +781,6 @@ impl BehavioralAnalyzer {
         Ok(())
     }
 }
+
+pub mod deception;
+pub use deception::{DeceptionEngine, DeceptionConfig, DeceptionEvent, Bait, BaitPacks, ProcessInfo, BackendType, Severity as DeceptionSeverity};
