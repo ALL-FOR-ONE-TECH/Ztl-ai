@@ -1,0 +1,68 @@
+╔══════════════════════════════════════════════════════════════╗
+║        ZTL-AI Enterprise Security Test Suite                ║
+║        Testing: Zero-Day, Vulnerability, Stealth           ║
+╚══════════════════════════════════════════════════════════════╝
+
+
+━━━━ [1/5] eBPF Syscall Tracer ━━━━
+  ✅ Syscall tracer initialized
+
+━━━━ [2/5] Ptrace Injection ━━━━
+  ✅ Ptrace injection ready
+
+━━━━ [3/5] C2 Heartbeat ━━━━
+  ✅ C2 encryption verified
+  ✅ Dead drop resolver ready
+
+━━━━ [4/5] Container Escape ━━━━
+  ✅ Container detection: false
+
+━━━━ [5/5] Credential Dump ━━━━
+  ✅ Harvested 4 credentials
+    - shadow_hash: Hash type: Yescrypt
+    - ssh_private_key: SSH private key
+    - ssh_known_hosts: 10 known hosts
+    - sudo_nopasswd: Sudo NOPASSWD entries
+
+━━━━ [AI CORE] Neural Network Threat Classifier ━━━━
+  ✅ NN classify: Impact @ 7.1%
+
+━━━━ [AI CORE] Reinforcement Learning ━━━━
+  ✅ RL chose action: PsExec
+
+━━━━ [AI CORE] Isolation Forest Anomaly Detection ━━━━
+  ✅ Anomaly detection: true (score 19803.10)
+
+━━━━ [AI CORE] Attack Graph GNN ━━━━
+  ✅ GNN optimal path: [0, 1, 2]
+
+━━━━ [AI CORE] NLP Log Analyzer ━━━━
+  ✅ NLP analyzer: 2 suspicious patterns
+
+━━━━ [AI CORE] Sandbox Detection ━━━━
+  ✅ Sandbox: false (confidence 0%), indicators: 0
+
+╔══════════════════════════════════════════════════════════════╗
+║                    RESULTS SUMMARY                          ║
+╠══════════════════════════════════════════════════════════════╣
+║  Tests: 12 passed | 12 total | 380 ms total                 ║
+╠══════════════════════════════════════════════════════════════╣
+║  ✅ eBPF Tracer init                                  ║
+║  ✅ Ptracer init                                      ║
+║  ✅ C2 Crypto                                         ║
+║  ✅ Dead Drop Resolver                                ║
+║  ✅ Container Detection                               ║
+║  ✅ Credential Harvest                                ║
+║  ✅ NN Threat Classifier                              ║
+║  ✅ RL Q-Learning                                     ║
+║  ✅ Isolation Forest                                  ║
+║  ✅ GNN Attack Path                                   ║
+║  ✅ NLP Log Analyzer                                  ║
+║  ✅ Sandbox Detection                                 ║
+╠══════════════════════════════════════════════════════════════╣
+║  VULNERABILITY FINDINGS:                                    ║
+║  STEALTH:                                                  ║
+║    No EDR detected - stealth HIGH                         ║
+╚══════════════════════════════════════════════════════════════╝
+
+📄 Report: /tmp/ztl_enterprise_report.json
