@@ -1,0 +1,308 @@
+{
+  "total_rounds": 3,
+  "successful_attacks": 0,
+  "detected_attacks": 3,
+  "detection_rate": 1.0,
+  "rounds": [
+    {
+      "round": 1,
+      "attacker_action": {
+        "timestamp": 1789169326,
+        "action_type": "PersistenceAttempt",
+        "process_name": "ztl-ai-cronatreboot",
+        "details": "Executed CronAtReboot evasion module",
+        "detected": false
+      },
+      "defender_alerts": [
+        {
+          "timestamp": 1789169326,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: ps (PID: 26597)",
+          "indicators": [
+            "ps aux"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789169326,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: [ss] (PID: 26598)",
+          "indicators": [
+            "[ss]"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789169326,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: bash (PID: 26599)",
+          "indicators": [
+            "bash -c cat /proc/*/maps 2>/dev/null | grep rwx"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789169326,
+          "severity": "Critical",
+          "source": "MemoryMonitor",
+          "description": "RWX memory region detected - possible shellcode injection",
+          "indicators": [
+            "RWX memory mapping"
+          ],
+          "mitre_technique": "T1055",
+          "confidence": 0.95
+        }
+      ],
+      "detected": true,
+      "evasion_module": "CronAtReboot",
+      "success": false,
+      "timestamp": 1789169331
+    },
+    {
+      "round": 2,
+      "attacker_action": {
+        "timestamp": 1789169334,
+        "action_type": "PersistenceAttempt",
+        "process_name": "ztl-ai-cronatreboot",
+        "details": "Executed CronAtReboot evasion module",
+        "detected": false
+      },
+      "defender_alerts": [
+        {
+          "timestamp": 1789169331,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: ps (PID: 26604)",
+          "indicators": [
+            "ps aux"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789169334,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: ps (PID: 26611)",
+          "indicators": [
+            "ps aux"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789169334,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: bash (PID: 26612)",
+          "indicators": [
+            "bash -c cat /proc/*/maps 2>/dev/null | grep rwx"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789169334,
+          "severity": "Critical",
+          "source": "MemoryMonitor",
+          "description": "RWX memory region detected - possible shellcode injection",
+          "indicators": [
+            "RWX memory mapping"
+          ],
+          "mitre_technique": "T1055",
+          "confidence": 0.95
+        },
+        {
+          "timestamp": 1789169336,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: ps (PID: 26619)",
+          "indicators": [
+            "ps aux"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        }
+      ],
+      "detected": true,
+      "evasion_module": "CronAtReboot",
+      "success": false,
+      "timestamp": 1789169339
+    },
+    {
+      "round": 3,
+      "attacker_action": {
+        "timestamp": 1789169342,
+        "action_type": "PersistenceAttempt",
+        "process_name": "ztl-ai-launchdagent",
+        "details": "Executed LaunchdAgent evasion module",
+        "detected": false
+      },
+      "defender_alerts": [
+        {
+          "timestamp": 1789169339,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: ps (PID: 26622)",
+          "indicators": [
+            "ps aux"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789169341,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: ss (PID: 26628)",
+          "indicators": [
+            "ss -tunap"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789169341,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: ps (PID: 26629)",
+          "indicators": [
+            "ps aux"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789169342,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: ps (PID: 26634)",
+          "indicators": [
+            "ps aux"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789169342,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: bash (PID: 26635)",
+          "indicators": [
+            "bash -c cat /proc/*/maps 2>/dev/null | grep rwx"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789169342,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: lsmod (PID: 26636)",
+          "indicators": [
+            "lsmod"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789169342,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: ss (PID: 26637)",
+          "indicators": [
+            "ss -tunap"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789169342,
+          "severity": "Critical",
+          "source": "MemoryMonitor",
+          "description": "RWX memory region detected - possible shellcode injection",
+          "indicators": [
+            "RWX memory mapping"
+          ],
+          "mitre_technique": "T1055",
+          "confidence": 0.95
+        },
+        {
+          "timestamp": 1789169344,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: ps (PID: 26641)",
+          "indicators": [
+            "ps aux"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789169344,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: ss (PID: 26643)",
+          "indicators": [
+            "ss -tunap"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789169346,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: ps (PID: 26646)",
+          "indicators": [
+            "ps aux"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789169346,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: ss (PID: 26647)",
+          "indicators": [
+            "ss -tunap"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        }
+      ],
+      "detected": true,
+      "evasion_module": "LaunchdAgent",
+      "success": false,
+      "timestamp": 1789169347
+    }
+  ],
+  "defense_improvements": [],
+  "attacker_adaptations": [
+    {
+      "round": 1,
+      "module": "CronAtReboot",
+      "reason": "Detected with avg confidence 0.69",
+      "new_detection_prob": 0.6875
+    },
+    {
+      "round": 2,
+      "module": "CronAtReboot",
+      "reason": "Detected with avg confidence 0.67",
+      "new_detection_prob": 0.66999996
+    },
+    {
+      "round": 3,
+      "module": "LaunchdAgent",
+      "reason": "Detected with avg confidence 0.63",
+      "new_detection_prob": 0.6291666
+    }
+  ]
+}

@@ -1,0 +1,737 @@
+{
+  "total_rounds": 3,
+  "successful_attacks": 0,
+  "detected_attacks": 3,
+  "detection_rate": 1.0,
+  "rounds": [
+    {
+      "round": 1,
+      "attacker_action": {
+        "timestamp": 1789168158,
+        "action_type": "Discovery",
+        "process_name": "ztl-ai-behaviorcamouflage",
+        "details": "Executed BehaviorCamouflage evasion module",
+        "detected": false
+      },
+      "defender_alerts": [
+        {
+          "timestamp": 1789168159,
+          "severity": "Critical",
+          "source": "MemoryMonitor",
+          "description": "RWX memory region detected - possible shellcode injection",
+          "indicators": [
+            "RWX memory mapping"
+          ],
+          "mitre_technique": "T1055",
+          "confidence": 0.95
+        },
+        {
+          "timestamp": 1789168159,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: bash (PID: 23670)",
+          "indicators": [
+            "bash -c cat /proc/*/maps 2>/dev/null | grep rwx"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168159,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: ps (PID: 23671)",
+          "indicators": [
+            "ps aux"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168159,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: ss (PID: 23672)",
+          "indicators": [
+            "ss -tunap"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168159,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: cat (PID: 23674)",
+          "indicators": [
+            "cat /proc/1143/maps /proc/1191/maps /proc/1192/maps /proc/1195/maps /proc/1249/maps /proc/124/maps /proc/13954/maps /proc/13/maps /proc/1423/maps /proc/1429/maps /proc/1431/maps /proc/1449/maps /proc/1455/maps /proc/1456/maps /proc/1457/maps /proc/1487/maps /proc/14/maps /proc/15/maps /proc/16/maps /proc/176/maps /proc/177/maps /proc/17882/maps /proc/17/maps /proc/18478/maps /proc/18/maps /proc/194/maps /proc/195/maps /proc/19960/maps /proc/19/maps /proc/1/maps /proc/20104/maps /proc/20182/maps /proc/20979/maps /proc/20986/maps /proc/20/maps /proc/21316/maps /proc/21987/maps /proc/21997/maps /proc/21/maps /proc/22178/maps /proc/22591/maps /proc/22682/maps /proc/22781/maps /proc/22877/maps /proc/22/maps /proc/23117/maps /proc/23194/maps /proc/23396/maps /proc/23445/maps /proc/23521/maps /proc/23570/maps /proc/23574/maps /proc/23658/maps /proc/23659/maps /proc/23660/maps /proc/23670/maps /proc/23671/maps /proc/23672/maps /proc/23673/maps /proc/23674/maps /proc/23675/maps /proc/25/maps /proc/26/maps /proc/27/maps /proc/2/maps /proc/304/maps /proc/30/maps /proc/31/maps /proc/32/maps /proc/348/maps /proc/357/maps /proc/35/maps /proc/36/maps /proc/37/maps /proc/38/maps /proc/39/maps /proc/3/maps /proc/40/maps /proc/41/maps /proc/42/maps /proc/442/maps /proc/44/maps /proc/454/maps /proc/45/maps /proc/46/maps /proc/475/maps /proc/479/maps /proc/47/maps /proc/480/maps /proc/481/maps /proc/482/maps /proc/483/maps /proc/484/maps /proc/485/maps /proc/487/maps /proc/48/maps /proc/490/maps /proc/491/maps /proc/492/maps /proc/493/maps /proc/496/maps /proc/49/maps /proc/4/maps /proc/514/maps /proc/524/maps /proc/525/maps /proc/526/maps /proc/527/maps /proc/528/maps /proc/531/maps /proc/533/maps /proc/534/maps /proc/536/maps /proc/537/maps /proc/53/maps /proc/540/maps /proc/54/maps /proc/551/maps /proc/553/maps /proc/554/maps /proc/555/maps /proc/556/maps /proc/557/maps /proc/558/maps /proc/560/maps /proc/57/maps /proc/584/maps /proc/58/maps /proc/59/maps /proc/5/maps /proc/60/maps /proc/61/maps /proc/632/maps /proc/633/maps /proc/634/maps /proc/635/maps /proc/63/maps /proc/640/maps /proc/64/maps /proc/656/maps /proc/65/maps /proc/691/maps /proc/692/maps /proc/6/maps /proc/728/maps /proc/75/maps /proc/78/maps /proc/79/maps /proc/7/maps /proc/80/maps /proc/81/maps /proc/82/maps /proc/84/maps /proc/85/maps /proc/87/maps /proc/88/maps /proc/89/maps /proc/8/maps /proc/92/maps /proc/93/maps /proc/94/maps /proc/self/maps /proc/thread-self/maps"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168164,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: ss (PID: 23677)",
+          "indicators": [
+            "ss -tunap"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168164,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: ps (PID: 23678)",
+          "indicators": [
+            "ps aux"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168169,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: (udev-worker) (PID: 23680)",
+          "indicators": [
+            "(udev-worker)"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168169,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: [kworker/0:1-events] (PID: 23681)",
+          "indicators": [
+            "[kworker/0:1-events]"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168169,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: ps (PID: 23683)",
+          "indicators": [
+            "ps aux"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168169,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: ss (PID: 23684)",
+          "indicators": [
+            "ss -tunap"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        }
+      ],
+      "detected": true,
+      "evasion_module": "BehaviorCamouflage",
+      "success": false,
+      "timestamp": 1789168173
+    },
+    {
+      "round": 2,
+      "attacker_action": {
+        "timestamp": 1789168176,
+        "action_type": "Discovery",
+        "process_name": "ztl-ai-behaviorcamouflage",
+        "details": "Executed BehaviorCamouflage evasion module",
+        "detected": false
+      },
+      "defender_alerts": [
+        {
+          "timestamp": 1789168174,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: [kworker/0:1-events] (PID: 23681)",
+          "indicators": [
+            "[kworker/0:1-events]"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168174,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: ps (PID: 23686)",
+          "indicators": [
+            "ps aux"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168174,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: [ss] (PID: 23687)",
+          "indicators": [
+            "[ss]"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168176,
+          "severity": "Critical",
+          "source": "MemoryMonitor",
+          "description": "RWX memory region detected - possible shellcode injection",
+          "indicators": [
+            "RWX memory mapping"
+          ],
+          "mitre_technique": "T1055",
+          "confidence": 0.95
+        },
+        {
+          "timestamp": 1789168176,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: ss (PID: 23693)",
+          "indicators": [
+            "ss -tunap"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168176,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: bash (PID: 23694)",
+          "indicators": [
+            "bash -c cat /proc/*/maps 2>/dev/null | grep rwx"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168176,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: ps (PID: 23696)",
+          "indicators": [
+            "ps aux"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168176,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: cat (PID: 23697)",
+          "indicators": [
+            "cat /proc/1143/maps /proc/1191/maps /proc/1192/maps /proc/1195/maps /proc/1249/maps /proc/124/maps /proc/13954/maps /proc/13/maps /proc/1423/maps /proc/1429/maps /proc/1431/maps /proc/1449/maps /proc/1455/maps /proc/1456/maps /proc/1457/maps /proc/1487/maps /proc/14/maps /proc/15/maps /proc/16/maps /proc/176/maps /proc/177/maps /proc/17882/maps /proc/17/maps /proc/18478/maps /proc/18/maps /proc/194/maps /proc/195/maps /proc/19960/maps /proc/19/maps /proc/1/maps /proc/20104/maps /proc/20182/maps /proc/20979/maps /proc/20986/maps /proc/20/maps /proc/21316/maps /proc/21987/maps /proc/21997/maps /proc/21/maps /proc/22178/maps /proc/22591/maps /proc/22682/maps /proc/22781/maps /proc/22877/maps /proc/22/maps /proc/23117/maps /proc/23194/maps /proc/23396/maps /proc/23445/maps /proc/23521/maps /proc/23570/maps /proc/23574/maps /proc/23658/maps /proc/23659/maps /proc/23660/maps /proc/23681/maps /proc/23693/maps /proc/23694/maps /proc/23695/maps /proc/23696/maps /proc/23697/maps /proc/23698/maps /proc/25/maps /proc/26/maps /proc/27/maps /proc/2/maps /proc/304/maps /proc/30/maps /proc/31/maps /proc/32/maps /proc/348/maps /proc/357/maps /proc/35/maps /proc/36/maps /proc/37/maps /proc/38/maps /proc/39/maps /proc/3/maps /proc/40/maps /proc/41/maps /proc/42/maps /proc/442/maps /proc/44/maps /proc/454/maps /proc/45/maps /proc/46/maps /proc/475/maps /proc/479/maps /proc/47/maps /proc/480/maps /proc/481/maps /proc/482/maps /proc/483/maps /proc/484/maps /proc/485/maps /proc/487/maps /proc/48/maps /proc/490/maps /proc/491/maps /proc/492/maps /proc/493/maps /proc/496/maps /proc/49/maps /proc/4/maps /proc/514/maps /proc/524/maps /proc/525/maps /proc/526/maps /proc/527/maps /proc/528/maps /proc/531/maps /proc/533/maps /proc/534/maps /proc/536/maps /proc/537/maps /proc/53/maps /proc/540/maps /proc/54/maps /proc/551/maps /proc/553/maps /proc/554/maps /proc/555/maps /proc/556/maps /proc/557/maps /proc/558/maps /proc/560/maps /proc/57/maps /proc/584/maps /proc/58/maps /proc/59/maps /proc/5/maps /proc/60/maps /proc/61/maps /proc/632/maps /proc/633/maps /proc/634/maps /proc/635/maps /proc/63/maps /proc/640/maps /proc/64/maps /proc/656/maps /proc/65/maps /proc/691/maps /proc/692/maps /proc/6/maps /proc/728/maps /proc/75/maps /proc/78/maps /proc/79/maps /proc/7/maps /proc/80/maps /proc/81/maps /proc/82/maps /proc/84/maps /proc/85/maps /proc/87/maps /proc/88/maps /proc/89/maps /proc/8/maps /proc/92/maps /proc/93/maps /proc/94/maps /proc/self/maps /proc/thread-self/maps"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168176,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: grep (PID: 23698)",
+          "indicators": [
+            "grep rwx"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168179,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: [kworker/1:1-mm_percpu_wq] (PID: 23700)",
+          "indicators": [
+            "[kworker/1:1-mm_percpu_wq]"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168179,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: ss (PID: 23702)",
+          "indicators": [
+            "ss -tunap"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168179,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: ps (PID: 23703)",
+          "indicators": [
+            "ps aux"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168181,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: [kworker/1:1-mm_percpu_wq] (PID: 23700)",
+          "indicators": [
+            "[kworker/1:1-mm_percpu_wq]"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168181,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: ss (PID: 23705)",
+          "indicators": [
+            "ss -tunap"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168181,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: ps (PID: 23706)",
+          "indicators": [
+            "ps aux"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168184,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: [kworker/1:1-mm_percpu_wq] (PID: 23700)",
+          "indicators": [
+            "[kworker/1:1-mm_percpu_wq]"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168184,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: ss (PID: 23708)",
+          "indicators": [
+            "ss -tunap"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168184,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: ps (PID: 23709)",
+          "indicators": [
+            "ps aux"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168186,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: [kworker/1:1-mm_percpu_wq] (PID: 23700)",
+          "indicators": [
+            "[kworker/1:1-mm_percpu_wq]"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168186,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: ps (PID: 23711)",
+          "indicators": [
+            "ps aux"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168186,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: ss (PID: 23713)",
+          "indicators": [
+            "ss -tunap"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168189,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: [kworker/1:1-mm_percpu_wq] (PID: 23700)",
+          "indicators": [
+            "[kworker/1:1-mm_percpu_wq]"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168189,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: ps (PID: 23715)",
+          "indicators": [
+            "ps aux"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168189,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: bash (PID: 23716)",
+          "indicators": [
+            "bash -c cat /proc/*/maps 2>/dev/null | grep rwx"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168189,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: ss (PID: 23718)",
+          "indicators": [
+            "ss -tunap"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168189,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: cat (PID: 23719)",
+          "indicators": [
+            "cat /proc/1143/maps /proc/1191/maps /proc/1192/maps /proc/1195/maps /proc/1249/maps /proc/124/maps /proc/13954/maps /proc/13/maps /proc/1423/maps /proc/1429/maps /proc/1431/maps /proc/1449/maps /proc/1455/maps /proc/1456/maps /proc/1457/maps /proc/1487/maps /proc/14/maps /proc/15/maps /proc/16/maps /proc/176/maps /proc/177/maps /proc/17882/maps /proc/17/maps /proc/18478/maps /proc/18/maps /proc/194/maps /proc/195/maps /proc/19960/maps /proc/19/maps /proc/1/maps /proc/20104/maps /proc/20182/maps /proc/20979/maps /proc/20986/maps /proc/20/maps /proc/21316/maps /proc/21987/maps /proc/21997/maps /proc/21/maps /proc/22178/maps /proc/22591/maps /proc/22682/maps /proc/22781/maps /proc/22877/maps /proc/22/maps /proc/23117/maps /proc/23194/maps /proc/23396/maps /proc/23445/maps /proc/23521/maps /proc/23570/maps /proc/23574/maps /proc/23658/maps /proc/23659/maps /proc/23660/maps /proc/23681/maps /proc/23700/maps /proc/23715/maps /proc/23716/maps /proc/23717/maps /proc/23718/maps /proc/23719/maps /proc/23720/maps /proc/25/maps /proc/26/maps /proc/27/maps /proc/2/maps /proc/304/maps /proc/30/maps /proc/31/maps /proc/32/maps /proc/348/maps /proc/357/maps /proc/35/maps /proc/36/maps /proc/37/maps /proc/38/maps /proc/39/maps /proc/3/maps /proc/40/maps /proc/41/maps /proc/42/maps /proc/442/maps /proc/44/maps /proc/454/maps /proc/45/maps /proc/46/maps /proc/475/maps /proc/479/maps /proc/47/maps /proc/480/maps /proc/481/maps /proc/482/maps /proc/483/maps /proc/484/maps /proc/485/maps /proc/487/maps /proc/48/maps /proc/490/maps /proc/491/maps /proc/492/maps /proc/493/maps /proc/496/maps /proc/49/maps /proc/4/maps /proc/514/maps /proc/524/maps /proc/525/maps /proc/526/maps /proc/527/maps /proc/528/maps /proc/531/maps /proc/533/maps /proc/534/maps /proc/536/maps /proc/537/maps /proc/53/maps /proc/540/maps /proc/54/maps /proc/551/maps /proc/553/maps /proc/554/maps /proc/555/maps /proc/556/maps /proc/557/maps /proc/558/maps /proc/560/maps /proc/57/maps /proc/584/maps /proc/58/maps /proc/59/maps /proc/5/maps /proc/60/maps /proc/61/maps /proc/632/maps /proc/633/maps /proc/634/maps /proc/635/maps /proc/63/maps /proc/640/maps /proc/64/maps /proc/656/maps /proc/65/maps /proc/691/maps /proc/692/maps /proc/6/maps /proc/728/maps /proc/75/maps /proc/78/maps /proc/79/maps /proc/7/maps /proc/80/maps /proc/81/maps /proc/82/maps /proc/84/maps /proc/85/maps /proc/87/maps /proc/88/maps /proc/89/maps /proc/8/maps /proc/92/maps /proc/93/maps /proc/94/maps /proc/self/maps /proc/thread-self/maps"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168189,
+          "severity": "Critical",
+          "source": "MemoryMonitor",
+          "description": "RWX memory region detected - possible shellcode injection",
+          "indicators": [
+            "RWX memory mapping"
+          ],
+          "mitre_technique": "T1055",
+          "confidence": 0.95
+        }
+      ],
+      "detected": true,
+      "evasion_module": "BehaviorCamouflage",
+      "success": false,
+      "timestamp": 1789168191
+    },
+    {
+      "round": 3,
+      "attacker_action": {
+        "timestamp": 1789168193,
+        "action_type": "Discovery",
+        "process_name": "ztl-ai-interpreterbash",
+        "details": "Executed InterpreterBash evasion module",
+        "detected": false
+      },
+      "defender_alerts": [
+        {
+          "timestamp": 1789168191,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: [kworker/1:1-mm_percpu_wq] (PID: 23700)",
+          "indicators": [
+            "[kworker/1:1-mm_percpu_wq]"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168191,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: ps (PID: 23722)",
+          "indicators": [
+            "ps aux"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168193,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: ps (PID: 23730)",
+          "indicators": [
+            "ps aux"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168193,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: bash (PID: 23732)",
+          "indicators": [
+            "bash -c cat /proc/*/maps 2>/dev/null | grep rwx"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168193,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: ss (PID: 23733)",
+          "indicators": [
+            "ss -tunap"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168193,
+          "severity": "Critical",
+          "source": "MemoryMonitor",
+          "description": "RWX memory region detected - possible shellcode injection",
+          "indicators": [
+            "RWX memory mapping"
+          ],
+          "mitre_technique": "T1055",
+          "confidence": 0.95
+        },
+        {
+          "timestamp": 1789168194,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: ps (PID: 23737)",
+          "indicators": [
+            "ps aux"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168194,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: ss (PID: 23738)",
+          "indicators": [
+            "ss -tunap"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168196,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: ps (PID: 23740)",
+          "indicators": [
+            "ps aux"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168196,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: ss (PID: 23742)",
+          "indicators": [
+            "ss -tunap"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168198,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: ss (PID: 23744)",
+          "indicators": [
+            "ss -tunap"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168198,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: ps (PID: 23745)",
+          "indicators": [
+            "ps aux"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168199,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: ps (PID: 23747)",
+          "indicators": [
+            "ps aux"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168199,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: ss (PID: 23749)",
+          "indicators": [
+            "ss -tunap"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168201,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: ps (PID: 23751)",
+          "indicators": [
+            "ps aux"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168201,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: ss (PID: 23752)",
+          "indicators": [
+            "ss -tunap"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168203,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: ps (PID: 23754)",
+          "indicators": [
+            "ps aux"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168203,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: ss (PID: 23756)",
+          "indicators": [
+            "ss -tunap"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168204,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: ss (PID: 23758)",
+          "indicators": [
+            "ss -tunap"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168204,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: ps (PID: 23759)",
+          "indicators": [
+            "ps aux"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        },
+        {
+          "timestamp": 1789168206,
+          "severity": "Critical",
+          "source": "MemoryMonitor",
+          "description": "RWX memory region detected - possible shellcode injection",
+          "indicators": [
+            "RWX memory mapping"
+          ],
+          "mitre_technique": "T1055",
+          "confidence": 0.95
+        },
+        {
+          "timestamp": 1789168206,
+          "severity": "Medium",
+          "source": "ProcessMonitor",
+          "description": "New process spawned: ps (PID: 23762)",
+          "indicators": [
+            "ps aux"
+          ],
+          "mitre_technique": "T1059",
+          "confidence": 0.6
+        }
+      ],
+      "detected": true,
+      "evasion_module": "InterpreterBash",
+      "success": false,
+      "timestamp": 1789168208
+    }
+  ],
+  "defense_improvements": [],
+  "attacker_adaptations": [
+    {
+      "round": 1,
+      "module": "BehaviorCamouflage",
+      "reason": "Detected with avg confidence 0.63",
+      "new_detection_prob": 0.6318181
+    },
+    {
+      "round": 2,
+      "module": "BehaviorCamouflage",
+      "reason": "Detected with avg confidence 0.63",
+      "new_detection_prob": 0.62592614
+    },
+    {
+      "round": 3,
+      "module": "InterpreterBash",
+      "reason": "Detected with avg confidence 0.63",
+      "new_detection_prob": 0.6318183
+    }
+  ]
+}

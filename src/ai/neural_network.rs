@@ -138,4 +138,52 @@ impl NeuralNetwork {
             recommended_action: "Analyze and respond".into(),
         }
     }
+
+    pub fn train(&mut self, input: &[f32], target: &[f32], learning_rate: f32) -> f32 {
+        // Simple gradient descent training
+        let output = self.forward(input);
+        
+        // Compute gradients (cross-entropy loss derivative)
+        let mut output_grad = Vec::new();
+        for (i, (&out, &tgt)) in output.iter().zip(target.iter()).enumerate() {
+            output_grad.push(out - tgt); // Cross-entropy gradient
+        }
+        
+        // Compute forward pass for each weight row without borrowing self
+        let mut forward_results = Vec::new();
+        for weight_row in &self.weights {
+            let mut input_for_forward = vec![0.0; weight_row.len()];
+            for j in 0..weight_row.len() {
+                if j < input.len() {
+                    input_for_forward[j] = input[j];
+                }
+            }
+            forward_results.push(self.forward(&input_for_forward));
+        }
+        
+        // Update weights and biases
+        for (i, weight_row) in self.weights.iter_mut().enumerate() {
+            if i < output_grad.len() {
+                let grad = output_grad[i];
+                if i < forward_results.len() {
+                    for j in 0..weight_row.len() {
+                        if j < forward_results[i].len() {
+                            weight_row[j] -= learning_rate * grad * forward_results[i][j].max(0.0);
+                        }
+                    }
+                }
+                self.biases[i] -= learning_rate * output_grad[i];
+            }
+        }
+        
+        // Cross-entropy loss
+        let loss: f32 = output.iter().zip(target.iter())
+            .map(|(&out, &tgt)| -tgt * (out + 1e-7).ln())
+            .sum();
+        loss
+    }
+
+    pub fn save(&self) -> String {
+        serde_json::to_string(self).unwrap_or_default()
+    }
 }

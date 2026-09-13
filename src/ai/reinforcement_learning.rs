@@ -42,6 +42,10 @@ impl QLearningAgent {
         }
     }
     
+    pub fn save(&self) -> String {
+        serde_json::to_string(self).unwrap_or_default()
+    }
+    
     pub fn get_q(&self, state: &AttackState, action: &AttackAction) -> f32 {
         self.q_table.get(&(state.clone(), action.clone())).copied().unwrap_or(0.0)
     }

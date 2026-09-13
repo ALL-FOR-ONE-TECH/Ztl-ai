@@ -83,4 +83,36 @@ impl AttackGraphGNN {
         
         report
     }
+    
+    pub fn message_passing(&mut self) {
+        // Simple message passing: update node values based on neighbors
+        let mut new_values = vec![0.0; self.nodes.len()];
+        
+        for node in &self.nodes {
+            let mut sum = node.value;
+            let mut count = 1;
+            
+            for edge in &self.edges {
+                if edge.from == node.id {
+                    if edge.to < self.nodes.len() {
+                        sum += self.nodes[edge.to].value * edge.weight;
+                        count += 1;
+                    }
+                }
+                if edge.to == node.id {
+                    if edge.from < self.nodes.len() {
+                        sum += self.nodes[edge.from].value * edge.weight;
+                        count += 1;
+                    }
+                }
+            }
+            
+            new_values[node.id] = sum / count as f32;
+        }
+        
+        // Update node values
+        for (i, node) in self.nodes.iter_mut().enumerate() {
+            node.value = new_values[i];
+        }
+    }
 }

@@ -1,0 +1,21 @@
+[package]
+name = "ztl-defense"
+version = "0.1.0"
+edition = "2021"
+description = "ZTL-AI Defense Agent - Blue Team AI monitoring and detection"
+
+[[bin]]
+name = "ztl-defense"
+path = "src/main.rs"
+
+[dependencies]
+ztl-ai = { path = "..", features = ["agent"] }
+tokio = { version = "1.0", features = ["time", "rt", "rt-multi-thread", "macros", "sync", "fs", "signal"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+log = "0.4"
+env_logger = "0.11"
+async-trait = "0.1"
+clap = { version = "4.0", features = ["derive"] }
+chrono = { version = "0.4", features = ["serde"] }
+uuid = { version = "1.0", features = ["v4", "serde"] }

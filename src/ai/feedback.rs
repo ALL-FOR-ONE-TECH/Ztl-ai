@@ -25,6 +25,10 @@ pub enum Outcome {
     Timeout  = 2,
     /// Runtime error (module itself failed, not EDR-related)
     Error    = 3,
+    /// Module failed to execute
+    Failed   = 4,
+    /// Partial success
+    Partial  = 5,
 }
 
 impl Outcome {
@@ -127,12 +131,20 @@ impl OutcomeStore {
     /// Summary for telemetry (NO raw records exposed — only aggregated stats)
     pub fn telemetry_summary(&self) -> TelemetrySummary {
         let total = self.records.len();
+
         let successes = self.records.iter().filter(|r| r.outcome == Outcome::Success).count();
         TelemetrySummary {
             total_executions: total as u32,
             success_count: successes as u32,
             failure_count: (total - successes) as u32,
         }
+    }
+
+    /// Get recent records for training
+    pub fn get_recent(&self, count: usize) -> Vec<OutcomeRecord> {
+        let len = self.records.len();
+        let start = len.saturating_sub(count);
+        self.records[start..].to_vec()
     }
 }
 

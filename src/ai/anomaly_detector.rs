@@ -93,3 +93,17 @@ impl BehavioralProfile {
         Self { name: name.into(), features: HashMap::new() }
     }
 }
+
+impl IsolationForest {
+    pub fn update_threshold(&mut self, data: &[Vec<f32>]) {
+        let scores: Vec<f32> = data.iter()
+            .map(|point| self.anomaly_score(point))
+            .collect();
+        
+        let mean_score = scores.iter().sum::<f32>() / scores.len() as f32;
+        let std_score = (scores.iter().map(|&s| (s - mean_score).powi(2)).sum::<f32>() / scores.len() as f32).sqrt();
+        
+        // Adaptive threshold: mean + 2*std
+        self.threshold = mean_score + 2.0 * std_score;
+    }
+}

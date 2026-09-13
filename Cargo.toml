@@ -66,6 +66,7 @@ libc        = "0.2"
 
 # Crypto for C2 (pure Rust) - aes-gcm already in core deps
 users       = "0.11"
+chrono      = "0.4"
 
 # ── Windows ───────────────────────────────────────────────────────────────────
 [target.'cfg(target_os = "windows")'.dependencies]

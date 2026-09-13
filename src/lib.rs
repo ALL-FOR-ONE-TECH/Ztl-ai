@@ -25,6 +25,7 @@ pub mod agent;
 pub mod kernel;
 pub mod brain;
 pub mod defense;
+pub mod arena;
 
 pub use controller::{AIController, ModuleExecutor, ExecutionResult, AIError};
 pub use features::vector::EnvironmentFeatures;

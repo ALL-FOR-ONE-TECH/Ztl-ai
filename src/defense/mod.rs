@@ -45,7 +45,7 @@ pub struct DefenseState {
     pub file_baseline: HashMap<String, FileBaseline>,
     pub network_baseline: NetworkBaseline,
     pub behavioral_model: BehavioralModel,
-    pub detection_rules: Vec<DetectionRule>,
+    pub detection_rules: Vec<DefenseDetectionRule>,
     pub learning_enabled: bool,
 }
 
@@ -104,7 +104,7 @@ pub struct BehavioralModel {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct DetectionRule {
+pub struct DefenseDetectionRule {
     pub id: String,
     pub name: String,
     pub description: String,
@@ -270,9 +270,9 @@ impl DefenseMonitor {
             state.process_baseline.len(), state.network_baseline.listening_ports.len());
     }
 
-    fn default_detection_rules() -> Vec<DetectionRule> {
+    fn default_detection_rules() -> Vec<DefenseDetectionRule> {
         vec![
-            DetectionRule {
+            DefenseDetectionRule {
                 id: "T1055.001".into(),
                 name: "Process Injection".into(),
                 description: "Detects process injection via ptrace or memory manipulation".into(),
@@ -281,7 +281,7 @@ impl DefenseMonitor {
                 severity: AlertSeverity::High,
                 enabled: true,
             },
-            DetectionRule {
+            DefenseDetectionRule {
                 id: "T1543.002".into(),
                 name: "Systemd Service Creation".into(),
                 description: "Detects creation of new systemd services for persistence".into(),
@@ -290,7 +290,7 @@ impl DefenseMonitor {
                 severity: AlertSeverity::High,
                 enabled: true,
             },
-            DetectionRule {
+            DefenseDetectionRule {
                 id: "T1059.004".into(),
                 name: "Unix Shell Execution".into(),
                 description: "Detects suspicious shell command execution".into(),
@@ -299,7 +299,7 @@ impl DefenseMonitor {
                 severity: AlertSeverity::Medium,
                 enabled: true,
             },
-            DetectionRule {
+            DefenseDetectionRule {
                 id: "T1071.001".into(),
                 name: "Web Protocols C2".into(),
                 description: "Detects beaconing to external C2 servers".into(),
@@ -308,7 +308,7 @@ impl DefenseMonitor {
                 severity: AlertSeverity::High,
                 enabled: true,
             },
-            DetectionRule {
+            DefenseDetectionRule {
                 id: "T1027".into(),
                 name: "Obfuscated Files".into(),
                 description: "Detects obfuscated/encoded payloads".into(),
@@ -317,7 +317,7 @@ impl DefenseMonitor {
                 severity: AlertSeverity::Medium,
                 enabled: true,
             },
-            DetectionRule {
+            DefenseDetectionRule {
                 id: "T1014".into(),
                 name: "Rootkit/Kernel Module".into(),
                 description: "Detects unauthorized kernel module loading".into(),
@@ -786,7 +786,9 @@ pub mod deception;
 pub mod log_integrity;
 pub mod cloud_quarantine;
 pub mod binary_integrity;
+// pub mod rule_compiler;
 pub use deception::{DeceptionEngine, DeceptionConfig, DeceptionEvent, Bait, BaitPacks, ProcessInfo, BackendType, Severity as DeceptionSeverity};
 pub use log_integrity::{LogIntegrityVerifier, LogIntegrityConfig, LogIntegrityEvent, LogIntegrityEventType, Severity as LogIntegritySeverity, LoggingBaseline};
 pub use cloud_quarantine::{CloudQuarantineAnalyzer, CloudQuarantineConfig, CloudQuarantineEvent, CloudQuarantineEventType, Severity as CloudQuarantineSeverity, TelemetryRecord, CloudEndpoint};
 pub use binary_integrity::{BinaryIntegrityMonitor, BinaryIntegrityConfig, BinaryIntegrityEvent, BinaryIntegrityEventType, Severity as BinaryIntegritySeverity, BinaryBaseline};
+// pub use rule_compiler::{RuleCompiler, RuleCompilerConfig, DetectionRule, RuleFormat, RuleSeverity, SigmaRule, YaraRule, ElasticRule, SplunkRule};

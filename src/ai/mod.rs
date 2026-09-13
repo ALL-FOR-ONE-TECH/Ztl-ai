@@ -7,14 +7,16 @@ pub mod anomaly_detector;
 pub mod graph_neural_network;
 pub mod log_analyzer;
 pub mod sandbox_detector;
+pub mod trainer;
 
 pub use feedback::{Outcome, OutcomeRecord, OutcomeStore, TelemetrySummary};
-pub use neural_network::{NeuralNetwork, ThreatClassification, ThreatCategory, Severity as ThreatSeverity};
+pub use neural_network::{NeuralNetwork, ThreatClassification, ThreatCategory, Severity as ThreatSeverity, Severity};
 pub use reinforcement_learning::{QLearningAgent, AttackAction, AttackState, RewardShaper, AttackGraph};
 pub use anomaly_detector::{IsolationForest, AnomalyResult, AnomalySeverity, BehavioralProfile};
-pub use graph_neural_network::AttackGraphGNN;
+pub use graph_neural_network::{AttackGraphGNN, GNNNode, GNNEdge};
 pub use log_analyzer::{NLPLogAnalyzer, AnalysisResult};
 pub use sandbox_detector::{detect_sandbox, SandboxDetection, SandboxType};
+// pub use trainer::{OnlineModelTrainer, TrainerConfig, TrainingStats, Experience, SupervisedSample, ReplayBuffer, EWCState, ModelVersionManager, DriftDetector, DriftStats, ModelVersion};
 
 use crate::features::vector::EnvironmentFeatures;
 use decisions::*;
