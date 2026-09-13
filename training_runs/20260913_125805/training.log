@@ -1,0 +1,26 @@
+╔══════════════════════════════════════════════════════════════╗
+║     ZTL-AI 100-Round Adversarial Training on RPi4          ║
+╚══════════════════════════════════════════════════════════════╝
+[*] Starting 100 rounds of adversarial training...
+
+╔══════════════════════════════════════════════════════════════╗
+║                    TRAINING COMPLETE                        ║
+╠══════════════════════════════════════════════════════════════╣
+║  Total Rounds:                                                 0 ║
+║  Red Wins:                                                     0 ║
+║  Blue Wins:                                                    0 ║
+║  Draws:                                                        0 ║
+║  Avg Red Reward:                                       0.0000 ║
+║  Avg Blue Reward:                                      0.0000 ║
+║  Techniques Found:                                             0 ║
+║  Defenses Improved:                                            0 ║
+║  Techniques Neutralized:                                      0 ║
+║  Sandbox Detections:                                           0 ║
+║  Cloud Quarantines:                                            0 ║
+║  Deceptions Triggered:                                         0 ║
+║  Binaries Replaced:                                            0 ║
+║  Logs Tampered:                                                0 ║
+║  Total Time:                                        220.000301523s ║
+╚═════════════════════════════════════════════════════════════╝
+[*] MITRE ATT&CK graph exported to mitre_attack_graph.txt
+[*] Detection rules exported to detection_rules.sigma
