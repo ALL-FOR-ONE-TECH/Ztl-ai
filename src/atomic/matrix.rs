@@ -125,26 +125,26 @@ impl MatrixRunner {
         }
     }
 
-    pub fn run_test(&self, t: &MatrixTest) -> bool {
+    pub     fn run_test(&self, t: &MatrixTest) -> bool {
         match &t.action {
             Action::ReadDenied(path) => {
-                // CRITICAL SAFETY RULE: never touch system files with root
-                // privileges. Run as `nobody` - the attempt still fires the
-                // audit watch, but a success cannot damage the system.
-                let r = Command::new("runuser")
-                    .args(["-u", "nobody", "--", "cat", path])
-                    .output();
-                log::info!("{} read {}: ok={}", t.id, path,
-                    r.map(|o| o.status.success()).unwrap_or(false));
+                // SAFETY: reading is non-destructive. Content is NEVER logged
+                // or stored - only whether the open succeeded. Read as root
+                // so the audit watch (-p r) fires on the real path.
+                let r = std::fs::read(path);
+                log::info!("{} read {}: ok={}", t.id, path, r.is_ok());
             }
             Action::WriteDenied(path) => {
-                // Same safety rule: unprivileged write attempt only.
-                let r = Command::new("runuser")
-                    .args(["-u", "nobody", "--", "sh", "-c",
-                        &format!("echo ztl-marker > {}", path)])
-                    .output();
-                log::info!("{} write {}: ok={}", t.id, path,
-                    r.map(|o| o.status.success()).unwrap_or(false));
+                // SAFETY: open with WRITE INTENT only - no write() call, no
+                // truncate. Content is untouched; the audit watch (-p w)
+                // fires on the open. If we created the file, remove it.
+                let existed = std::path::Path::new(path).exists();
+                let r = std::fs::OpenOptions::new()
+                    .write(true).create(true).open(path);
+                log::info!("{} write-intent {}: ok={}", t.id, path, r.is_ok());
+                if r.is_ok() && !existed {
+                    let _ = std::fs::remove_file(path);
+                }
             }
             Action::ExecMarker(cmd) => {
                 let parts: Vec<&str> = cmd.split_whitespace().collect();

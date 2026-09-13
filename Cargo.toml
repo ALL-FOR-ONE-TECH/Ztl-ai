@@ -122,3 +122,7 @@ path = "src/bin/matrix_gap.rs"
 [[bin]]
 name = "ztl-agent-loop"
 path = "src/bin/agent_run.rs"
+
+[[bin]]
+name = "ztl-daemon"
+path = "src/bin/ztl_daemon.rs"

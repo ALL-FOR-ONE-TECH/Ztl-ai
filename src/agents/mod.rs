@@ -160,8 +160,17 @@ impl Agent for RemediationAgent {
         }
 
         let mut rules = String::new();
+        // SAFETY: only write rules for keys NOT already loaded - duplicates
+        // make augenrules fail ("Rule exists"), which blocks auditd startup.
+        let existing = Command::new("sudo").args(["auditctl", "-l"]).output()
+            .map(|o| String::from_utf8_lossy(&o.stdout).to_string())
+            .unwrap_or_default();
         for t in &missed {
             if let Some(rule) = Self::rule_for(t) {
+                let key = t.audit_key.as_str();
+                if existing.contains(key) {
+                    continue; // already covered, skip
+                }
                 rules.push_str(&rule);
             }
         }
@@ -169,10 +178,18 @@ impl Agent for RemediationAgent {
             return Ok("no rule mappings for missed tests".into());
         }
 
-        // SAFETY: write ONLY to our own autogen rules file
+        // SAFETY: never restart auditd from the agent - on Debian it can
+        // refuse and stay dead, silently killing all detection. augenrules
+        // --load adds rules to the running kernel without touching auditd.
         std::fs::write("/etc/audit/rules.d/ztl-ai-autogen.rules", &rules)?;
-        Command::new("sudo").args(["augenrules", "--load"]).output().ok();
-        Command::new("sudo").args(["systemctl", "restart", "auditd"]).output().ok();
+        let out = Command::new("sudo").args(["augenrules", "--load"]).output().ok();
+        let load_ok = out.map(|o| o.status.success()).unwrap_or(false);
+        if !load_ok {
+            // Roll back the file so the audit stack stays healthy
+            let _ = std::fs::remove_file("/etc/audit/rules.d/ztl-ai-autogen.rules");
+            let _ = Command::new("sudo").args(["augenrules", "--load"]).output();
+            return Ok("rule load failed - rolled back autogen file".into());
+        }
 
         state.remediations.push(rules.clone());
         state.update_q(0, 1, 2.0); // remediation that addresses gaps is valuable
@@ -248,7 +265,7 @@ impl Orchestrator {
         }
     }
 
-    pub fn run(&mut self) -> Result<String> {
+    pub fn run(&mut self) -> Result<CycleSummary> {
         let battery = MatrixRunner::new();
         let mut state = SystemState {
             recon: ReconProfile::default(),
@@ -260,24 +277,48 @@ impl Orchestrator {
             epsilon: 0.9,
             rng: 0x5eed_1234_abcd_0001,
         };
+        self.cycle(&mut state)
+    }
 
+    /// Run one full validation cycle against an existing state (daemon mode).
+    pub fn run_cycle_with(&mut self, state: &mut SystemState) -> Result<CycleSummary> {
+        self.cycle(state)
+    }
+
+    /// Create a fresh daemon-compatible state (battery pre-loaded, custom tests merged).
+    pub fn fresh_state(custom_tests: Option<Vec<MatrixTest>>) -> SystemState {
+        let mut battery = MatrixRunner::new();
+        if let Some(extra) = custom_tests {
+            battery.tests.extend(extra);
+        }
+        SystemState {
+            recon: ReconProfile::default(),
+            battery,
+            results: HashMap::new(),
+            remediations: Vec::new(),
+            round: 0,
+            q_table: HashMap::new(),
+            epsilon: 0.9,
+            rng: 0x5eed_1234_abcd_0001,
+        }
+    }
+
+    fn cycle(&mut self, state: &mut SystemState) -> Result<CycleSummary> {
         let mut log = String::new();
-        log.push_str("# ZTL-AI Multi-Agent Autonomous Validation Log\n\n");
 
         for agent in &mut self.agents {
-            let msg = agent.act(&mut state).unwrap_or_else(|e| format!("error: {}", e));
+            let msg = agent.act(state).unwrap_or_else(|e| format!("error: {}", e));
             println!("  [{}] {}", agent.name(), msg);
             log.push_str(&format!("- **{}**: {}\n", agent.name(), msg));
         }
 
         while state.round < self.max_rounds {
             state.round += 1;
-            println!("\n── Round {} ──", state.round);
+            println!("  -- round {} --", state.round);
             log.push_str(&format!("\n## Round {}\n\n", state.round));
 
-            // Planner decides, then remediate + verify cycle
             for agent in self.agents.iter_mut().skip(1) {
-                let msg = agent.act(&mut state).unwrap_or_else(|e| format!("error: {}", e));
+                let msg = agent.act(state).unwrap_or_else(|e| format!("error: {}", e));
                 println!("  [{}] {}", agent.name(), msg);
                 log.push_str(&format!("- **{}**: {}\n", agent.name(), msg));
             }
@@ -285,29 +326,37 @@ impl Orchestrator {
             let total = state.results.len();
             let detected = state.results.iter().filter(|(_, d)| **d).count();
             if total > 0 && detected == total {
-                println!("\n  ✓ 100% coverage reached — stopping");
+                println!("  ✓ 100% coverage reached — stopping");
                 break;
             }
-            // Stop if no remediable gaps remain (sensor-gated)
             let has_remediable = state.battery.tests.iter()
                 .any(|t| state.results.get(&t.id) == Some(&false) && !t.audit_key.is_empty());
             if !has_remediable && state.round > 1 {
-                println!("\n  ✓ Remaining gaps require additional sensors — stopping");
+                println!("  ✓ Remaining gaps require additional sensors — stopping");
                 break;
             }
         }
 
-        // Final summary
         let total = state.results.len();
         let detected = state.results.iter().filter(|(_, d)| **d).count();
-        let summary = format!("\n## Final: {}/{} detected ({:.0}%)\n\nRounds: {}\nAutonomous remediations: {} rule generation(s)\n",
-            detected, total,
-            if total > 0 { (detected as f32 / total as f32) * 100.0 } else { 0.0 },
-            state.round, state.remediations.len());
-        log.push_str(&summary);
-        println!("{}", summary);
+        let summary = CycleSummary {
+            total,
+            detected,
+            rounds: state.round,
+            remediations: state.remediations.len(),
+            log_path: String::new(),
+        };
 
         std::fs::write("/tmp/ztl-agents-report.md", &log)?;
-        Ok(log)
+        Ok(summary)
     }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CycleSummary {
+    pub total: usize,
+    pub detected: usize,
+    pub rounds: u32,
+    pub remediations: usize,
+    pub log_path: String,
 }
