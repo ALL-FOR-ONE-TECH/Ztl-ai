@@ -110,3 +110,7 @@ path = "src/bin/enterprise_test.rs"
 [[bin]]
 name = "ztl-full-pipeline"
 path = "src/bin/full_pipeline.rs"
+
+[[bin]]
+name = "ztl-purple-team"
+path = "src/bin/purple_team.rs"
