@@ -9,6 +9,8 @@
 //! Purpose: verify that the installed security stack (auditd, clamav, lynis)
 //! actually detects each MITRE ATT&CK technique. Detection = real result.
 
+pub mod matrix;
+
 use crate::prelude::*;
 use std::process::Command;
 

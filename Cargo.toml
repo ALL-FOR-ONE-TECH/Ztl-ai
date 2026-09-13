@@ -114,3 +114,7 @@ path = "src/bin/full_pipeline.rs"
 [[bin]]
 name = "ztl-purple-team"
 path = "src/bin/purple_team.rs"
+
+[[bin]]
+name = "ztl-matrix-gap"
+path = "src/bin/matrix_gap.rs"
