@@ -125,7 +125,7 @@ impl MatrixRunner {
         }
     }
 
-    fn run_test(&self, t: &MatrixTest) -> bool {
+    pub fn run_test(&self, t: &MatrixTest) -> bool {
         match &t.action {
             Action::ReadDenied(path) => {
                 // CRITICAL SAFETY RULE: never touch system files with root

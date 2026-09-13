@@ -32,6 +32,7 @@ pub mod pentest;
 pub mod proof;
 pub mod breach;
 pub mod atomic;
+pub mod agents;
 
 pub mod prelude {
     pub use serde::{Serialize, Deserialize};

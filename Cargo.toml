@@ -118,3 +118,7 @@ path = "src/bin/purple_team.rs"
 [[bin]]
 name = "ztl-matrix-gap"
 path = "src/bin/matrix_gap.rs"
+
+[[bin]]
+name = "ztl-agent-loop"
+path = "src/bin/agent_run.rs"
