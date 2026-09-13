@@ -1,1 +1,0 @@
-{"rustc":13347416912783164546,"features":"[]","declared_features":"[\"unsafe\"]","target":1942380541186272485,"profile":10004052855522644898,"path":9098148817352359290,"deps":[],"local":[{"CheckDepInfo":{"dep_info":"release/.fingerprint/alloc-no-stdlib-b27fa3c831c74eb5/dep-lib-alloc_no_stdlib","checksum":false}}],"rustflags":[],"config":9396254390672932401,"compile_kind":0}

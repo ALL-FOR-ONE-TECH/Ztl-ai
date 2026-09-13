@@ -1,0 +1,21 @@
+# Rust build artifacts
+target/
+**/*.rs.bk
+
+# Training outputs
+training_runs/
+adversarial_report_*.json
+*.pcap
+
+# Evidence / exfil scratch
+/tmp/
+
+# OS noise
+__pycache__/
+.pytest_cache/
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/

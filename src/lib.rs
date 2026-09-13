@@ -26,6 +26,18 @@ pub mod kernel;
 pub mod brain;
 pub mod defense;
 pub mod arena;
+pub mod exploit;
+pub mod cloud;
+pub mod pentest;
+pub mod proof;
+pub mod breach;
+
+pub mod prelude {
+    pub use serde::{Serialize, Deserialize};
+    pub use anyhow::{Result, anyhow};
+    pub use chrono::{Utc, DateTime};
+    pub use std::time::Duration;
+}
 
 pub use controller::{AIController, ModuleExecutor, ExecutionResult, AIError};
 pub use features::vector::EnvironmentFeatures;
