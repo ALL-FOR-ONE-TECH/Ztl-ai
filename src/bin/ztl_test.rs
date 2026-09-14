@@ -1,0 +1,143 @@
+use ztl_ai::agents::Orchestrator;
+use ztl_ai::atomic::matrix::MatrixRunner;
+
+const HISTORY_PATH: &str = "/var/lib/ztl-ai/coverage_history.jsonl";
+
+/// ZTL-AI unified testing binary — one entry point for everything.
+///
+///   ztl-test validate   run one full autonomous multi-agent cycle
+///   ztl-test daemon     continuous validation daemon (foreground)
+///   ztl-test matrix     ATT&CK matrix gap report (one-shot)
+///   ztl-test purple     8-test purple team battery (one-shot)
+///   ztl-test status     system + coverage status
+///   ztl-test report     coverage history summary
+fn main() {
+    env_logger::init();
+    let cmd = std::env::args().nth(1).unwrap_or_else(|| "help".into());
+
+    match cmd.as_str() {
+        "validate" => validate(),
+        "daemon" => daemon(),
+        "matrix" => matrix(),
+        "purple" => purple(),
+        "status" => status(),
+        "report" => report(),
+        _ => help(),
+    }
+}
+
+fn validate() {
+    println!("╔══════════════════════════════════════╗");
+    println!("║  ZTL-AI Validation — Multi-Agent     ║");
+    println!("╚══════════════════════════════════════╝\n");
+    let mut orch = Orchestrator::new(4);
+    match orch.run() {
+        Ok(s) => println!("Result: {}/{} detected | rounds={} | remediations={}",
+            s.detected, s.total, s.rounds, s.remediations),
+        Err(e) => eprintln!("Fatal: {}", e),
+    }
+}
+
+fn daemon() {
+    println!("Use: sudo systemctl start ztl-ai   (installed service)");
+    println!("Or foreground: ztl-daemon --interval=900");
+}
+
+fn matrix() {
+    println!("╔════════════════════════════════════╗");
+    println!("║  ATT&CK Matrix Gap Analyzer        ║");
+    println!("╚════════════════════════════════════╝\n");
+    let mut runner = MatrixRunner::new();
+    runner.run_all();
+    for (t, detected) in &runner.results {
+        let icon = if *detected { "✅" } else { "❌" };
+        println!("  {} {} {:<22} {} [P{}]",
+            icon, t.mitre, t.tactic, t.name, t.gap_priority);
+    }
+    runner.cleanup();
+    let rep = runner.generate_gap_report();
+    std::fs::write("/tmp/ztl-matrix-gap-report.md", &rep).expect("write");
+    println!("\nReport: /tmp/ztl-matrix-gap-report.md");
+}
+
+fn purple() {
+    println!("╔════════════════════════════════════╗");
+    println!("║  Purple Team Battery (8 tests)     ║");
+    println!("╚════════════════════════════════════╝\n");
+    let mut runner = ztl_ai::atomic::AtomicRunner::new();
+    let results = runner.run_all();
+    for r in &results {
+        let icon = if r.detected { "✅ DETECTED " } else { "❌ MISSED   " };
+        println!("  {} {} {} - {}", icon, r.test.id, r.test.mitre, r.test.name);
+    }
+    runner.cleanup();
+    let rep = runner.generate_report();
+    std::fs::write("/tmp/ztl-purple-team-report.md", &rep).expect("write");
+    println!("\nReport: /tmp/ztl-purple-team-report.md");
+}
+
+fn status() {
+    println!("╔════════════════════════════════════╗");
+    println!("║  ZTL-AI System Status              ║");
+    println!("╚════════════════════════════════════╝\n");
+
+    let auditd = std::process::Command::new("systemctl")
+        .args(["is-active", "auditd"])
+        .output().map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
+        .unwrap_or_default();
+    let daemon = std::process::Command::new("systemctl")
+        .args(["is-active", "ztl-ai"])
+        .output().map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
+        .unwrap_or_default();
+    let rules = std::process::Command::new("sudo")
+        .args(["auditctl", "-l"]).output()
+        .map(|o| String::from_utf8_lossy(&o.stdout).lines().count()).unwrap_or(0);
+    let clamav = std::process::Command::new("which").arg("clamscan")
+        .output().map(|o| o.status.success()).unwrap_or(false);
+
+    println!("  auditd:        {}", auditd);
+    println!("  ztl-ai daemon: {}", daemon);
+    println!("  audit rules:   {}", rules);
+    println!("  clamav:        {}", if clamav { "installed" } else { "missing" });
+    println!("  custom tests:  {}", if std::path::Path::new("/etc/ztl-ai/custom_tests.json").exists() { "present" } else { "none" });
+
+    if let Ok(hist) = std::fs::read_to_string(HISTORY_PATH) {
+        let lines: Vec<&str> = hist.lines().collect();
+        println!("  history:       {} cycles recorded", lines.len());
+        if let Some(last) = lines.last() {
+            println!("  last cycle:    {}", last);
+        }
+    } else {
+        println!("  history:       none yet");
+    }
+}
+
+fn report() {
+    println!("╔════════════════════════════════════╗");
+    println!("║  Coverage History                  ║");
+    println!("╚════════════════════════════════════╝\n");
+    match std::fs::read_to_string(HISTORY_PATH) {
+        Ok(hist) => {
+            for line in hist.lines() {
+                println!("  {}", line);
+            }
+        }
+        Err(_) => println!("  No history yet — run 'ztl-test validate' or start the daemon"),
+    }
+}
+
+fn help() {
+    println!("ZTL-AI Unified Testing Binary — authorized self-test only
+
+USAGE:
+  ztl-test <COMMAND>
+
+COMMANDS:
+  validate   One full autonomous multi-agent cycle (recon→plan→execute→remediate→verify)
+  daemon     Show how to run the continuous daemon
+  matrix     39-test ATT&CK matrix gap report
+  purple     8-test purple team battery
+  status     System + coverage status
+  report     Coverage history
+");
+}

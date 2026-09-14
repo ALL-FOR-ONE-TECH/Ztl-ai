@@ -126,3 +126,7 @@ path = "src/bin/agent_run.rs"
 [[bin]]
 name = "ztl-daemon"
 path = "src/bin/ztl_daemon.rs"
+
+[[bin]]
+name = "ztl-test"
+path = "src/bin/ztl_test.rs"
