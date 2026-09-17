@@ -1,5 +1,6 @@
 use ztl_ai::agents::Orchestrator;
 use ztl_ai::atomic::matrix::MatrixRunner;
+use ztl_ai::vulnscan::VulnScanner;
 
 const HISTORY_PATH: &str = "/var/lib/ztl-ai/coverage_history.jsonl";
 
@@ -22,6 +23,7 @@ fn main() {
         "purple" => purple(),
         "status" => status(),
         "report" => report(),
+        "vulnscan" => vulnscan(),
         _ => help(),
     }
 }
@@ -74,6 +76,32 @@ fn purple() {
     let rep = runner.generate_report();
     std::fs::write("/tmp/ztl-purple-team-report.md", &rep).expect("write");
     println!("\nReport: /tmp/ztl-purple-team-report.md");
+}
+
+fn vulnscan() {
+    println!("╔════════════════════════════════════╗");
+    println!("║  ZTL-AI Vulnerability Scanner      ║");
+    println!("╚════════════════════════════════════╝\n");
+    let mut scanner = VulnScanner::new();
+    scanner.scan();
+    println!("\n{}", scanner.summary_line());
+    for f in &scanner.findings {
+        if matches!(f.severity, ztl_ai::vulnscan::Severity::Info) { continue; }
+        let icon = match f.severity {
+            ztl_ai::vulnscan::Severity::Critical => "🔴",
+            ztl_ai::vulnscan::Severity::High => "🟠",
+            ztl_ai::vulnscan::Severity::Medium => "🟡",
+            ztl_ai::vulnscan::Severity::Low => "🔵",
+            ztl_ai::vulnscan::Severity::Info => "⚪",
+        };
+        let cve = f.cve.as_ref().map(|c| format!(" ({})", c)).unwrap_or_default();
+        println!("  {} [{}] {}{}", icon, f.severity.label(), f.title, cve);
+        if !f.evidence.is_empty() { println!("     Evidence: {}", f.evidence); }
+        if !f.remediation.is_empty() { println!("     Fix: {}", f.remediation); }
+    }
+    let report = scanner.report();
+    std::fs::write("/tmp/ztl-vulnscan-report.md", &report).expect("write");
+    println!("\nReport: /tmp/ztl-vulnscan-report.md");
 }
 
 fn status() {
@@ -137,6 +165,7 @@ COMMANDS:
   daemon     Show how to run the continuous daemon
   matrix     39-test ATT&CK matrix gap report
   purple     8-test purple team battery
+  vulnscan   Real vulnerability scan (kernel CVEs, config, SUID, capabilities, services)
   status     System + coverage status
   report     Coverage history
 ");
