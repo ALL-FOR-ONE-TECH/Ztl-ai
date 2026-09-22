@@ -350,6 +350,19 @@ impl VulnScanner {
         println!("── Network services ──"); self.check_services();
     }
 
+    /// Same checks, no stdout — for daemon/training use.
+    pub fn scan_quiet(&mut self) {
+        self.check_kernel_cves();
+        self.check_kernel_config();
+        self.check_suid();
+        self.check_capabilities();
+        self.check_sudo();
+        self.check_ssh();
+        self.check_docker();
+        self.check_world_writable();
+        self.check_services();
+    }
+
     // ── report ──────────────────────────────────────────────────────
     pub fn report(&self) -> String {
         let mut out = String::new();

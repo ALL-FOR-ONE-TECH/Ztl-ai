@@ -12,6 +12,7 @@ const HISTORY_PATH: &str = "/var/lib/ztl-ai/coverage_history.jsonl";
 ///   ztl-test purple     8-test purple team battery (one-shot)
 ///   ztl-test status     system + coverage status
 ///   ztl-test report     coverage history summary
+///   ztl-test train      retrain on-device risk model from stored rows
 fn main() {
     env_logger::init();
     let cmd = std::env::args().nth(1).unwrap_or_else(|| "help".into());
@@ -24,6 +25,7 @@ fn main() {
         "status" => status(),
         "report" => report(),
         "vulnscan" => vulnscan(),
+        "train" => train(),
         _ => help(),
     }
 }
@@ -104,6 +106,30 @@ fn vulnscan() {
     println!("\nReport: /tmp/ztl-vulnscan-report.md");
 }
 
+fn train() {
+    println!("╔════════════════════════════════════╗");
+    println!("║  ZTL-AI On-Device Trainer (CPU)    ║");
+    println!("╚════════════════════════════════════╝\n");
+    let n = ztl_ai::trainer::row_count();
+    println!("  stored rows: {}", n);
+    match ztl_ai::trainer::retrain() {
+        Some(m) => {
+            println!("  {}", m.stats_line());
+            println!("  model: {}", ztl_ai::trainer::risk_model::model_path_public());
+            // Show what the model currently predicts per tactic
+            println!("\n  P(missed) by tactic at current vuln state:");
+            let mut scanner = ztl_ai::vulnscan::VulnScanner::new();
+            scanner.scan_quiet();
+            let v = ztl_ai::trainer::VulnFeatures::from_findings(&scanner.findings).to_array();
+            for t in ztl_ai::trainer::TACTICS {
+                let p = m.predict_miss(&v, ztl_ai::trainer::tactic_num(t));
+                println!("    {:<20} {:.0}%", t, p * 100.0);
+            }
+        }
+        None => println!("  need ≥10 rows to train (run 'ztl-test validate' or start the daemon)"),
+    }
+}
+
 fn status() {
     println!("╔════════════════════════════════════╗");
     println!("║  ZTL-AI System Status              ║");
@@ -138,6 +164,11 @@ fn status() {
     } else {
         println!("  history:       none yet");
     }
+    println!("  training rows: {}", ztl_ai::trainer::row_count());
+    match ztl_ai::trainer::risk_model::RiskModel::load() {
+        Some(m) => println!("  {}", m.stats_line()),
+        None => println!("  risk model:    not trained yet (run 'ztl-test train')"),
+    }
 }
 
 fn report() {
@@ -166,6 +197,7 @@ COMMANDS:
   matrix     39-test ATT&CK matrix gap report
   purple     8-test purple team battery
   vulnscan   Real vulnerability scan (kernel CVEs, config, SUID, capabilities, services)
+  train      Retrain on-device risk model (CPU) from stored cycle rows
   status     System + coverage status
   report     Coverage history
 ");

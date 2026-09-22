@@ -1,6 +1,8 @@
 use ztl_ai::agents::{Orchestrator, SystemState};
 use ztl_ai::atomic::matrix::MatrixTest;
 use ztl_ai::prelude::*;
+use ztl_ai::trainer::{self, TrainingRow, VulnFeatures, tactic_num};
+use ztl_ai::vulnscan::VulnScanner;
 
 use std::io::Write;
 use std::process::Command;
@@ -67,6 +69,11 @@ fn main() -> Result<()> {
 
         append_history(summary.detected, summary.total, pct, summary.remediations)?;
 
+        // ── On-device mass training step (CPU, ms) ──
+        // Quiet vuln scan → one training row per test → retrain risk model.
+        // Never fails the loop: all errors are swallowed with a log line.
+        training_step(&mut state);
+
         println!("[daemon] cycle done: {}/{} ({:.0}%) | rounds={} | remediations={} | next in {}s",
             summary.detected, summary.total, pct, summary.rounds, summary.remediations, interval);
 
@@ -100,6 +107,38 @@ fn append_history(detected: usize, total: usize, pct: f32, remediations: usize) 
     writeln!(f, r#"{{"ts":"{}","battery":"{}","detected":{},"total":{},"pct":{:.1},"remediations":{}}}"#,
         chrono::Utc::now().to_rfc3339(), BATTERY_VERSION, detected, total, pct, remediations)?;
     Ok(())
+}
+
+fn training_step(state: &mut SystemState) {
+    // Quiet scan (no stdout spam in journal)
+    let mut scanner = VulnScanner::new();
+    scanner.scan_quiet();
+    let vf = VulnFeatures::from_findings(&scanner.findings);
+    let v = vf.to_array();
+    state.vuln_state = v;
+
+    let ts = chrono::Utc::now().to_rfc3339();
+    let rows: Vec<TrainingRow> = state.battery.tests.iter()
+        .filter_map(|t| state.results.get(&t.id).map(|det| TrainingRow {
+            ts: ts.clone(),
+            test_id: t.id.clone(),
+            tactic: t.tactic.clone(),
+            tactic_num: tactic_num(&t.tactic),
+            v,
+            missed: if *det { 0 } else { 1 },
+        }))
+        .collect();
+    if rows.is_empty() {
+        return;
+    }
+    trainer::append_rows(&rows);
+    let total = trainer::row_count();
+    match trainer::retrain() {
+        Some(m) => println!("[daemon] training: +{} rows ({} total) | {}",
+            rows.len(), total, m.stats_line()),
+        None => println!("[daemon] training: +{} rows ({} total) | collecting (need ≥10 to train)",
+            rows.len(), total),
+    }
 }
 
 fn log_regression(prev: usize, now: usize) {

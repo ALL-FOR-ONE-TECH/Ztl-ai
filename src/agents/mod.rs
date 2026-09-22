@@ -16,6 +16,7 @@
 
 use crate::atomic::matrix::{MatrixRunner, MatrixTest, Action};
 use crate::prelude::*;
+use crate::trainer::{RiskModel, tactic_num};
 use std::collections::HashMap;
 use std::process::Command;
 
@@ -39,6 +40,9 @@ pub struct SystemState {
     pub results: HashMap<String, bool>,
     pub remediations: Vec<String>,
     pub round: u32,
+    /// Vuln feature state at cycle start (reserved slots 47–51) — feeds
+    /// risk-ordered execution and the training rows.
+    pub vuln_state: [f32; 5],
     q_table: HashMap<(u8, u8), f32>,
     epsilon: f32,
     rng: u64,
@@ -114,11 +118,21 @@ pub struct ExecutorAgent;
 impl Agent for ExecutorAgent {
     fn name(&self) -> &str { "ExecutorAgent" }
     fn act(&mut self, state: &mut SystemState) -> Result<String> {
-        let untested: Vec<MatrixTest> = state.battery.tests.iter()
+        let mut untested: Vec<MatrixTest> = state.battery.tests.iter()
             .filter(|t| !state.results.contains_key(&t.id))
             .cloned().collect();
         if untested.is_empty() {
             return Ok("no untested TTPs remaining".into());
+        }
+        // Riskiest-first: if the on-device risk model exists, run the tests
+        // it predicts are most likely to be missed gaps first.
+        if let Some(model) = RiskModel::load() {
+            let v = state.vuln_state;
+            untested.sort_by(|a, b| {
+                let pa = model.predict_miss(&v, tactic_num(&a.tactic));
+                let pb = model.predict_miss(&v, tactic_num(&b.tactic));
+                pb.partial_cmp(&pa).unwrap_or(std::cmp::Ordering::Equal)
+            });
         }
         let mut ran = 0;
         let mut detected = 0;
@@ -273,6 +287,7 @@ impl Orchestrator {
             results: HashMap::new(),
             remediations: Vec::new(),
             round: 0,
+            vuln_state: [0.0; 5],
             q_table: HashMap::new(),
             epsilon: 0.9,
             rng: 0x5eed_1234_abcd_0001,
@@ -297,6 +312,7 @@ impl Orchestrator {
             results: HashMap::new(),
             remediations: Vec::new(),
             round: 0,
+            vuln_state: [0.0; 5],
             q_table: HashMap::new(),
             epsilon: 0.9,
             rng: 0x5eed_1234_abcd_0001,
