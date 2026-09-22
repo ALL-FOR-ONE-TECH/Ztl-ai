@@ -13,11 +13,14 @@ const HISTORY_PATH: &str = "/var/lib/ztl-ai/coverage_history.jsonl";
 ///   ztl-test status     system + coverage status
 ///   ztl-test report     coverage history summary
 ///   ztl-test train      retrain on-device risk model from stored rows
+///   ztl-test impact     Impact & exploitability proof report (evidence only)
+///   ztl-test loop       full assessment loop (validate→vulnscan→impact→train)
 fn main() {
     env_logger::init();
-    let cmd = std::env::args().nth(1).unwrap_or_else(|| "help".into());
+    let args: Vec<String> = std::env::args().collect();
+    let cmd = args.get(1).map(|s| s.as_str()).unwrap_or("help");
 
-    match cmd.as_str() {
+    match cmd {
         "validate" => validate(),
         "daemon" => daemon(),
         "matrix" => matrix(),
@@ -27,6 +30,7 @@ fn main() {
         "vulnscan" => vulnscan(),
         "train" => train(),
         "impact" => impact(),
+        "loop" => loop_mode(&args),
         _ => help(),
     }
 }
@@ -208,6 +212,107 @@ fn report() {
     }
 }
 
+/// Full assessment loop: one pass runs the multi-agent validation cycle,
+/// a quiet vulnerability scan, impact proofs, and a retrain — then repeats.
+///
+///   ztl-test loop [--repeat=N] [--sleep=S]
+///
+/// All assessment only: benign TTP markers, read-only checks, no exploits.
+fn loop_mode(args: &[String]) {
+    let repeat: usize = args.iter().find_map(|a| {
+        a.strip_prefix("--repeat=").and_then(|v| v.parse().ok())
+    }).unwrap_or(1);
+    let sleep_s: u64 = args.iter().find_map(|a| {
+        a.strip_prefix("--sleep=").and_then(|v| v.parse().ok())
+    }).unwrap_or(300);
+
+    println!("╔══════════════════════════════════════╗");
+    println!("║  ZTL-AI Full Assessment Loop         ║");
+    println!("║  iterations={} sleep={}s", repeat, sleep_s);
+    println!("╚══════════════════════════════════════╝");
+
+    for i in 1..=repeat {
+        println!("\n[loop {}/{}] ── validate ──", i, repeat);
+        let mut orch = Orchestrator::new(4);
+        let mut state = Orchestrator::fresh_state(None);
+        let summary = match orch.run_cycle_with(&mut state) {
+            Ok(s) => s,
+            Err(e) => {
+                eprintln!("[loop] validation cycle failed: {}", e);
+                continue;
+            }
+        };
+        println!("[loop] coverage: {}/{} | rounds={} | remediations={}",
+            summary.detected, summary.total, summary.rounds, summary.remediations);
+
+        println!("[loop {}/{}] ── vulnscan + train ──", i, repeat);
+        let mut scanner = VulnScanner::new();
+        scanner.scan_quiet();
+        let vf = ztl_ai::trainer::VulnFeatures::from_findings(&scanner.findings);
+        let v = vf.to_array();
+        let ts = chrono::Utc::now().to_rfc3339();
+        let rows: Vec<ztl_ai::trainer::TrainingRow> = state.battery.tests.iter()
+            .filter_map(|t| state.results.get(&t.id).map(|det| {
+                ztl_ai::trainer::TrainingRow {
+                    ts: ts.clone(),
+                    test_id: t.id.clone(),
+                    tactic: t.tactic.clone(),
+                    tactic_num: ztl_ai::trainer::tactic_num(&t.tactic),
+                    v,
+                    missed: if *det { 0 } else { 1 },
+                }
+            }))
+            .collect();
+        ztl_ai::trainer::append_rows(&rows);
+        let train_msg = match ztl_ai::trainer::retrain() {
+            Some(m) => m.stats_line(),
+            None => format!("collecting ({} rows, need ≥10)", ztl_ai::trainer::row_count()),
+        };
+        println!("[loop] training: +{} rows | {}", rows.len(), train_msg);
+
+        println!("[loop {}/{}] ── impact ──", i, repeat);
+        let proofs = ztl_ai::impact::build_proofs(&scanner.findings);
+        let blast = ztl_ai::impact::map_blast_radius();
+        let confirmed = proofs.iter()
+            .filter(|p| p.chain.verdict == ztl_ai::impact::Verdict::Confirmed).count();
+        let score = ztl_ai::impact::report::risk_score(&proofs);
+        let rep = ztl_ai::impact::executive_report(&proofs, &blast);
+        std::fs::write("/tmp/ztl-impact-report.md", &rep).expect("write");
+        println!("[loop] impact: {}/{} CONFIRMED | risk {:.0}/100",
+            confirmed, proofs.len(), score);
+
+        append_loop_history(i, &summary, confirmed, proofs.len(), score);
+
+        if i < repeat {
+            println!("[loop] sleeping {}s…", sleep_s);
+            std::thread::sleep(std::time::Duration::from_secs(sleep_s));
+        }
+    }
+    println!("\n[loop] done. Reports: /tmp/ztl-impact-report.md, /tmp/ztl-agents-report.md");
+}
+
+fn append_loop_history(
+    iter: usize,
+    s: &ztl_ai::agents::CycleSummary,
+    confirmed: usize,
+    proofs: usize,
+    risk: f32,
+) {
+    let path = "/var/lib/ztl-ai/loop_history.jsonl";
+    let line = format!(
+        "{{\"ts\":\"{}\",\"iter\":{},\"detected\":{},\"total\":{},\"remediations\":{},\"confirmed\":{},\"proofs\":{},\"risk\":{:.0}}}\n",
+        chrono::Utc::now().to_rfc3339(), iter, s.detected, s.total,
+        s.remediations, confirmed, proofs, risk);
+    if std::fs::OpenOptions::new().create(true).append(true).open(path)
+        .and_then(|mut f| { use std::io::Write; f.write_all(line.as_bytes()) })
+        .is_err()
+    {
+        let _ = std::fs::OpenOptions::new().create(true).append(true)
+            .open("/tmp/ztl-loop-history.jsonl")
+            .and_then(|mut f| { use std::io::Write; f.write_all(line.as_bytes()) });
+    }
+}
+
 fn help() {
     println!("ZTL-AI Unified Testing Binary — authorized self-test only
 
@@ -222,6 +327,7 @@ COMMANDS:
   vulnscan   Real vulnerability scan (kernel CVEs, config, SUID, capabilities, services)
   train      Retrain on-device risk model (CPU) from stored cycle rows
   impact     Impact & exploitability proof report (evidence only, no exploitation)
+  loop       Full assessment loop: validate→vulnscan→impact→train (repeatable)
   status     System + coverage status
   report     Coverage history
 ");

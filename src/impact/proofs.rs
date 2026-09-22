@@ -40,6 +40,33 @@ fn is_active(f: &Finding) -> bool {
     !matches!(f.severity, Severity::Info)
 }
 
+/// Resolve a binary name via PATH without spawning a shell.
+fn find_in_path(name: &str) -> Option<String> {
+    if name.is_empty() || name.contains('/') || name.contains('\0') {
+        return None;
+    }
+    let path = std::env::var_os("PATH")?;
+    for dir in std::env::split_paths(&path) {
+        let cand = dir.join(name);
+        if cand.is_file() {
+            return cand.to_str().map(|s| s.to_string());
+        }
+    }
+    None
+}
+
+/// True if the file has the SUID bit set (no shell).
+#[cfg(unix)]
+fn is_suid(path: &str) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    std::fs::metadata(path).map(|m| m.mode() & 0o4000 != 0).unwrap_or(false)
+}
+
+#[cfg(not(unix))]
+fn is_suid(_path: &str) -> bool {
+    false
+}
+
 fn sev_rank(s: &Severity) -> u8 {
     match s {
         Severity::Critical => 0,
@@ -87,10 +114,14 @@ fn proof_for(f: &Finding) -> Option<ImpactProof> {
             .map(|s| s.split(", ").collect()).unwrap_or_default();
         let mut claims = Vec::new();
         for name in names.iter().take(5) {
-            let path = format!("$(command -v {} 2>/dev/null)", name.trim());
-            claims.push(Claim::check(&format!("SUID bit still set on '{}'", name.trim()),
-                &format!("stat -c '%a %U' {} 2>/dev/null", path),
-                |o| o.starts_with('4')));
+            // No shell: resolve via PATH search in-process, check mode bits.
+            let held = find_in_path(name.trim())
+                .map(|p| is_suid(&p))
+                .unwrap_or(false);
+            claims.push(Claim::known(&format!("SUID bit still set on '{}'", name.trim()),
+                "PATH lookup + mode check (no shell)",
+                find_in_path(name.trim()).unwrap_or_else(|| "<not in PATH>".to_string()),
+                held));
         }
         claims.push(coverage_claim("suid"));
         (claims,
