@@ -35,6 +35,7 @@ pub mod atomic;
 pub mod agents;
 pub mod vulnscan;
 pub mod trainer;
+pub mod impact;
 
 pub mod prelude {
     pub use serde::{Serialize, Deserialize};

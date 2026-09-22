@@ -26,6 +26,7 @@ fn main() {
         "report" => report(),
         "vulnscan" => vulnscan(),
         "train" => train(),
+        "impact" => impact(),
         _ => help(),
     }
 }
@@ -130,6 +131,28 @@ fn train() {
     }
 }
 
+fn impact() {
+    println!("╔════════════════════════════════════╗");
+    println!("║  ZTL-AI Impact & Exploitability    ║");
+    println!("║  (evidence only — no exploitation) ║");
+    println!("╚════════════════════════════════════╝\n");
+    let mut scanner = ztl_ai::vulnscan::VulnScanner::new();
+    scanner.scan_quiet();
+    let proofs = ztl_ai::impact::build_proofs(&scanner.findings);
+    let blast = ztl_ai::impact::map_blast_radius();
+    let confirmed = proofs.iter()
+        .filter(|p| p.chain.verdict == ztl_ai::impact::Verdict::Confirmed).count();
+    println!("  proofs: {} ({} CONFIRMED)", proofs.len(), confirmed);
+    for p in &proofs {
+        println!("  [{}] {} — {}",
+            p.chain.verdict.label(), p.chain.title,
+            p.cve.as_deref().unwrap_or("config"));
+    }
+    let rep = ztl_ai::impact::executive_report(&proofs, &blast);
+    std::fs::write("/tmp/ztl-impact-report.md", &rep).expect("write");
+    println!("\nReport: /tmp/ztl-impact-report.md");
+}
+
 fn status() {
     println!("╔════════════════════════════════════╗");
     println!("║  ZTL-AI System Status              ║");
@@ -198,6 +221,7 @@ COMMANDS:
   purple     8-test purple team battery
   vulnscan   Real vulnerability scan (kernel CVEs, config, SUID, capabilities, services)
   train      Retrain on-device risk model (CPU) from stored cycle rows
+  impact     Impact & exploitability proof report (evidence only, no exploitation)
   status     System + coverage status
   report     Coverage history
 ");
