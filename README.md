@@ -1,9 +1,20 @@
-# ZTL-AI Complete Security Testing Suite
+# Ztl-ai
 
-## 🎯 Overview
+Sub-intelligent agent module built for **ZTL-Max** to assist with automated red-team workflows and security research analysis.
 
-**Comprehensive GitHub Actions CI/CD pipeline for testing ZTL-AI GBDT evasion engine against enterprise EDR solutions across Windows, Linux, and macOS platforms.**
+> **DISCLAIMER:** ZTL is developed strictly for authorized Red Teaming, adversary simulation, and security research. The authors hold no responsibility for the misuse of this tool.
 
+## Ecosystem
+- **Core Engine:** [`rust-zlt`](https://github.com/ALL-FOR-ONE-TECH/rust-zlt)
+- **Kernel-Level Experiment:** [`ZTL-Max`](https://github.com/ALL-FOR-ONE-TECH/ZTL-Max)
+- **Production Pivot (P2P Voice & Chat):** [Zero-Channel](https://zero-channel.afot.in/)
+
+## Contributors
+- **[@karthikeyanV2K](https://github.com/karthikeyanV2K)** — Creator & Lead Developer ([ALL-FOR-ONE-TECH](https://github.com/ALL-FOR-ONE-TECH))
+- **[@gowtham0x](https://github.com/gowtham0x)** — Core Contributor
+
+## Setup & Usage
+*(Add your build/run command here, e.g., `cargo run --release` or `python main.py`)*
 **18 Heavy Real-World EDR Scenarios | Manual Trigger Only | No Automatic Scheduling**
 
 ---
